@@ -644,7 +644,7 @@ body:has(.landing) .top{position:relative;background:transparent;border-bottom-c
 .land-login{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 22px;max-width:560px}
 .land-login .field{margin-bottom:12px}
 .land-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
-.land-join{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin:4px 0 18px;max-width:560px;padding:22px 24px;border-radius:20px;background:color-mix(in srgb,var(--ok) 9%,var(--surface));border:2px solid var(--ok);box-shadow:var(--shadow);color:var(--muted);font-size:14.5px}
+.land-join{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin:18px 0 0;max-width:560px;padding:22px 24px;border-radius:20px;background:color-mix(in srgb,var(--ok) 9%,var(--surface));border:2px solid var(--ok);box-shadow:var(--shadow);color:var(--muted);font-size:14.5px}
 .lj-txt{display:flex;flex-direction:column;gap:4px}
 .lj-txt b{font-family:var(--f-display);font-size:21px;letter-spacing:-.015em;color:var(--ink)}
 .land-join .land-cta{height:58px;font-size:17.5px;font-weight:700;justify-content:center;width:100%}
@@ -3009,14 +3009,14 @@ function viewJoin(){
         <h1 class="land-h1">Israeli MBAs<br><span class="land-tag">(US &amp; EU)</span><br><em>one network.</em></h1>
         <p class="land-goals"><span>Find your next <b>colleague</b></span> <i aria-hidden="true">·</i> <span>your next <b>investor</b></span> <i aria-hidden="true">·</i> <span>your next <b>investment</b></span></p>
         <p class="land-sub">The private networking community for Israeli MBA alumni who studied in the US and Europe, and the students there now. Meet the alumni who can hire you, back you or bring you their next deal, trade intros and referrals, and give back to the next class.</p>
-        <div class="land-join"><div class="lj-txt"><b>New here? Join Ba-mba</b><span>For Israeli MBA alumni and current students in the US and Europe. Upload your LinkedIn PDF and we fill in your profile. An admin approves every member.</span></div>
-          <button class="btn pill land-cta" data-act="join-go" data-step="imported">${I.doc}Sign up with your LinkedIn PDF</button></div>
         <div class="land-login">
           <h2 class="ll-h">Already a member? Log in</h2>
           ${errBox(L.err)}${L.note?`<div class="notice" style="margin-bottom:14px">${I.check}<span>${L.note}</span></div>`:''}
           <div class="two">${fld('l-email','Email',`<input type="email" id="l-email" value="${esc(L.email||'')}" placeholder="you@example.com" autocomplete="username">`)}${fld('l-pass','Password',`<input type="password" id="l-pass" autocomplete="current-password" placeholder="Your password">`)}</div>
           <div class="land-actions"><button class="btn lg primary pill" data-act="login-submit" ${L.busy?'disabled':''}>${L.busy?'Logging in…':'Log in'}</button>${LINKEDIN_LOGIN_BUTTON?`<button class="btn lg li pill" data-act="login-li">${I.link}Log in with LinkedIn</button>`:''}<button class="link" data-act="forgot-start">Forgot password?</button></div>
         </div>
+        <div class="land-join"><div class="lj-txt"><b>New here? Join Ba-mba</b><span>For Israeli MBA alumni and current students in the US and Europe. Upload your LinkedIn PDF and we fill in your profile. An admin approves every member.</span></div>
+          <button class="btn pill land-cta" data-act="join-go" data-step="imported">${I.doc}Sign up with your LinkedIn PDF</button></div>
       </div>
       <div class="land-art" aria-hidden="true">${landingArt()}</div>`;
   }
