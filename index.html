@@ -644,9 +644,12 @@ body:has(.landing) .top{position:relative;background:transparent;border-bottom-c
 .land-login{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 22px;max-width:560px}
 .land-login .field{margin-bottom:12px}
 .land-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px}
-.land-join{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;max-width:560px;color:var(--muted);font-size:14.5px}
-.land-join span{flex:1 1 240px}
-.land-join b{color:var(--ink)}
+.land-join{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin:4px 0 18px;max-width:560px;padding:22px 24px;border-radius:20px;background:color-mix(in srgb,var(--ok) 9%,var(--surface));border:2px solid var(--ok);box-shadow:var(--shadow);color:var(--muted);font-size:14.5px}
+.lj-txt{display:flex;flex-direction:column;gap:4px}
+.lj-txt b{font-family:var(--f-display);font-size:21px;letter-spacing:-.015em;color:var(--ink)}
+.land-join .land-cta{height:58px;font-size:17.5px;font-weight:700;justify-content:center;width:100%}
+.land-join .land-cta svg{width:21px;height:21px}
+.ll-h{margin:0 0 12px;font-size:15px;font-weight:650;color:var(--muted)}
 .land-cta{background:var(--ok);color:var(--land-cta-ink,#fff);border-color:transparent}
 .land-cta:hover{filter:brightness(1.06)}
 .land-art{position:relative;height:640px}
@@ -2678,6 +2681,7 @@ function readPhoto(file){
    Leave them empty to run in demo mode (nothing is sent anywhere). */
 const SUPABASE_URL='https://ipslqfrtebxtugcoechb.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable__Ka4KLe6RCbwMb-4kOlTqA_trhLGtK8';  // Settings → API Keys → Publishable key. Never a secret key.
+const LINKEDIN_LOGIN_BUTTON=false;  // "Log in with LinkedIn" on the landing page. Off: members log in with email and password (sign-up still uses LinkedIn).
 const LINKEDIN_LOGIN=true;      // LinkedIn (OIDC) is on under Authentication → Providers: log in with LinkedIn, and new members sign in with it
 /* New sign-ups prove who they are by logging in to their own LinkedIn; the database checks the name matches (20261205000000). */
 const liSignup=()=>LIVE&&LINKEDIN_LOGIN&&S.join&&S.join.mode!=='sync';
@@ -3005,13 +3009,14 @@ function viewJoin(){
         <h1 class="land-h1">Israeli MBAs<br><span class="land-tag">(US &amp; EU)</span><br><em>one network.</em></h1>
         <p class="land-goals"><span>Find your next <b>colleague</b></span> <i aria-hidden="true">·</i> <span>your next <b>investor</b></span> <i aria-hidden="true">·</i> <span>your next <b>investment</b></span></p>
         <p class="land-sub">The private networking community for Israeli MBA alumni who studied in the US and Europe, and the students there now. Meet the alumni who can hire you, back you or bring you their next deal, trade intros and referrals, and give back to the next class.</p>
+        <div class="land-join"><div class="lj-txt"><b>New here? Join Ba-mba</b><span>For Israeli MBA alumni and current students in the US and Europe. Upload your LinkedIn PDF and we fill in your profile. An admin approves every member.</span></div>
+          <button class="btn pill land-cta" data-act="join-go" data-step="imported">${I.doc}Sign up with your LinkedIn PDF</button></div>
         <div class="land-login">
+          <h2 class="ll-h">Already a member? Log in</h2>
           ${errBox(L.err)}${L.note?`<div class="notice" style="margin-bottom:14px">${I.check}<span>${L.note}</span></div>`:''}
           <div class="two">${fld('l-email','Email',`<input type="email" id="l-email" value="${esc(L.email||'')}" placeholder="you@example.com" autocomplete="username">`)}${fld('l-pass','Password',`<input type="password" id="l-pass" autocomplete="current-password" placeholder="Your password">`)}</div>
-          <div class="land-actions"><button class="btn lg primary pill" data-act="login-submit" ${L.busy?'disabled':''}>${L.busy?'Logging in…':'Log in'}</button>${LINKEDIN_LOGIN?`<button class="btn lg li pill" data-act="login-li">${I.link}Log in with LinkedIn</button>`:''}<button class="link" data-act="forgot-start">Forgot password?</button></div>
+          <div class="land-actions"><button class="btn lg primary pill" data-act="login-submit" ${L.busy?'disabled':''}>${L.busy?'Logging in…':'Log in'}</button>${LINKEDIN_LOGIN_BUTTON?`<button class="btn lg li pill" data-act="login-li">${I.link}Log in with LinkedIn</button>`:''}<button class="link" data-act="forgot-start">Forgot password?</button></div>
         </div>
-        <div class="land-join"><span><b>Alum or current student?</b> Upload your LinkedIn PDF and we fill in your profile. An admin approves every member.</span>
-          <button class="btn lg pill land-cta" data-act="join-go" data-step="imported">${I.doc}Join with your LinkedIn PDF</button></div>
       </div>
       <div class="land-art" aria-hidden="true">${landingArt()}</div>`;
   }
@@ -3156,7 +3161,7 @@ async function joinCheckEmail(){
 function emailTakenPopup(email){
   openModal(`<h3 style="display:flex;gap:8px;align-items:center"><span style="color:#C2362F">${I.x}</span>This email already has an account</h3>
     <p class="sub"><b>${esc(email)}</b> is already registered with Ba-mba. Each email can only sign up once.</p>
-    <p class="sub">If it’s yours, log in instead${LINKEDIN_LOGIN?' with LinkedIn or your password':''}, or use “Forgot password?” on the login page.${S.join&&S.join.pdfEmail?' This email comes from your LinkedIn PDF, so to use a different one, change it on LinkedIn and download the PDF again.':' Otherwise, go back and use a different email.'}</p>
+    <p class="sub">If it’s yours, log in instead${LINKEDIN_LOGIN_BUTTON?' with LinkedIn or your password':' with your email and password'}, or use “Forgot password?” on the login page.${S.join&&S.join.pdfEmail?' This email comes from your LinkedIn PDF, so to use a different one, change it on LinkedIn and download the PDF again.':' Otherwise, go back and use a different email.'}</p>
     <div class="row">${S.join&&S.join.pdfEmail?'':'<button class="btn ghost" data-act="join-taken-change">Use a different email</button>'}<button class="btn primary" data-act="join-taken-login">Log in instead</button></div>`);
 }
 /* Live sign-up: create the login with the chosen password (Supabase emails a code to prove the address is theirs),
@@ -3317,7 +3322,7 @@ async function loginFinish(){
   try{ p=await API.myProfile(); }catch(_){ L.err='We couldn’t load your profile. Try again.'; L.busy=L.liBusy=false; render(); return; }
   if(!p||p.status==='declined'){
     const email=await API.sessionEmail().catch(()=>null); await API.signOut().catch(()=>{});
-    L.err=!p?`You haven’t joined Ba-mba yet${email?' with '+esc(email):''}. Sign up first with “Join with your LinkedIn PDF”, and use the same LinkedIn account at the end.`
+    L.err=!p?`You haven’t joined Ba-mba yet${email?' with '+esc(email):''}. Sign up first with “Sign up with your LinkedIn PDF”, and use the same LinkedIn account at the end.`
       :'Your request to join wasn’t approved. Reply to any of our emails if you think that’s a mistake.';
     L.busy=L.liBusy=false; render(); return;
   }
