@@ -333,7 +333,7 @@ button.pstatus:hover{border-color:var(--accent)}
 .vbadge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--ok-soft);color:var(--ok)}
 .vbadge svg{width:13px;height:13px}
 .vbadge.pref{background:var(--wa-soft);color:var(--wa)}
-.vbadge.pref.email{background:var(--accent-soft);color:var(--accent-text)}
+.vbadge.pref.email,.vbadge.pref.both{background:var(--accent-soft);color:var(--accent-text)}
 .pactions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .pactions .btn{position:relative}
 .pref-dot{position:absolute;top:-7px;right:-7px;font-size:10px;font-weight:700;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:99px}
@@ -1468,7 +1468,7 @@ function connectBtn(id,size=''){
   if(id===ME) return `<button class="btn ${size} ghost" data-act="nav" data-view="me">Your profile</button>`;
   const st = connState(id), p=byId(id);
   const a = `data-conn="${id}" data-size="${size}"`;
-  if(st==='unlocked'){ const ways=contactWays(p), w=ways.includes(p.pref)?p.pref:ways[0];
+  if(st==='unlocked'){ const ways=contactWays(p), w=ways.find(x=>prefers(p,x))||ways[0];
     return w==='whatsapp' ? `<button class="btn ${size} wa" ${a} data-act="wa" data-id="${id}">${I.wa}WhatsApp</button>`
       : w==='email' ? `<button class="btn ${size} mail" ${a} data-act="email" data-id="${id}">${I.mail}Email</button>`
       : ''; }
@@ -1478,6 +1478,9 @@ function connectBtn(id,size=''){
   return '';
 }
 /* The ways a member shares with the network. */
+/* Preferred channel: 'whatsapp', 'email' or 'both'. */
+const prefName=p=>p.pref==='both'?'WhatsApp or email':p.pref==='whatsapp'?'WhatsApp':'email';
+const prefers=(p,w)=>p.pref===w||p.pref==='both';
 const contactWays=p=>[...(p.phone?['whatsapp']:[]),...(p.email&&p.shareEmail!==false?['email']:[])];
 function searchBox(size,id){
   const v = S.view==='results' && size!=='compact' ? S.query : (size==='compact'?'':'');
@@ -1517,7 +1520,7 @@ function starBtn(id,variant=''){
 }
 function refreshStar(id){ document.querySelectorAll(`[data-star="${id}"]`).forEach(el=>{ el.outerHTML=starBtn(id,el.dataset.variant); }); }
 function rowAction(p){
-  if(connState(p.id)==='unlocked') return `<button class="btn sm pill outline" data-act="${p.pref==='whatsapp'?'wa':'email'}" data-id="${p.id}">${p.pref==='whatsapp'?I.wa+'WhatsApp':I.mail+'Email'}</button>`;
+  if(connState(p.id)==='unlocked'){ const ways=contactWays(p), w=ways.find(x=>prefers(p,x))||ways[0]; return `<button class="btn sm pill outline" data-act="${w==='whatsapp'?'wa':'email'}" data-id="${p.id}">${w==='whatsapp'?I.wa+'WhatsApp':I.mail+'Email'}</button>`; }
   return connectBtn(p.id,'sm pill outline');
 }
 function unlockContact(id){ S.unlocked.add(id); }
@@ -1792,7 +1795,7 @@ function whereRow(p){
 function viewProfile(id){
   const p = byId(id), isMe = id===ME;
   const cg = commonGround(p);
-  const prefLabel = p.pref==='whatsapp'?'Prefers WhatsApp':'Prefers email';
+  const prefLabel = 'Prefers '+prefName(p);
   const how = isMe ? '' : `<div class="how">${I.spark.replace('<svg','<svg width="18" height="18"')}<span>${cg.length?`You share: <b>${esc(cg[0][1])}</b>.`:'Everyone here joined to be reached, so a short intro goes a long way.'}</span></div>`;
   const st = connState(id);
   const actions = isMe ? `<div class="pactions">
@@ -1800,8 +1803,8 @@ function viewProfile(id){
       <button class="btn ghost pill" data-act="join-start" data-mode="sync">${I.link}Update from LinkedIn</button>
       <button class="btn ghost pill" data-act="nav" data-view="settings">${I.shield}Account settings</button></div>`
     : st==='unlocked' ? `<div class="pactions">${starBtn(id,'lg')}
-      ${contactWays(p).includes('email')?`<button class="btn lg mail" data-act="email" data-id="${id}">${I.mail}Email${p.pref==='email'?'<span class="pref-dot">PREFERRED</span>':''}</button>`:''}
-      ${contactWays(p).includes('whatsapp')?`<button class="btn lg wa" data-act="wa" data-id="${id}">${I.wa}WhatsApp${p.pref==='whatsapp'?'<span class="pref-dot">PREFERRED</span>':''}</button>`:''}</div>`
+      ${contactWays(p).includes('email')?`<button class="btn lg mail" data-act="email" data-id="${id}">${I.mail}Email${prefers(p,'email')?'<span class="pref-dot">PREFERRED</span>':''}</button>`:''}
+      ${contactWays(p).includes('whatsapp')?`<button class="btn lg wa" data-act="wa" data-id="${id}">${I.wa}WhatsApp${prefers(p,'whatsapp')?'<span class="pref-dot">PREFERRED</span>':''}</button>`:''}</div>`
     : `<div class="pactions">${starBtn(id,'lg')}</div>`;
   return `<main><div class="wrap page">
     ${isMe?'':`<button class="back" data-act="back">${I.left}Back</button>`}
@@ -1814,7 +1817,7 @@ function viewProfile(id){
         <div class="school-line">${badges(p,'lg')}<span class="txt"><b>${p.schools.map(s=>esc(SCHOOLS[s.school].full)).join(', ')}</b><span>${p.schools.map(s=>esc(`${s.program} · ${s.year>NOW_YEAR?'Graduating':'Class of'} ${s.year}`)).join(', ')}</span></span></div>
         <div class="rl">${esc(p.title||p.role)} · <b>${coName(p)}</b></div>
         ${whereRow(p)}
-        <div class="badges">${isMe&&p.verify&&p.verify.school==='pending'?`<span class="vbadge pend">${I.clock}Awaiting admin approval</span>`:''}${statusTag(p,'margin:0;vertical-align:0;align-self:center')}${indSticker(p,true)}<span class="vbadge pref ${p.pref}">${p.pref==='whatsapp'?I.wa:I.mail}${prefLabel}</span></div>
+        <div class="badges">${isMe&&p.verify&&p.verify.school==='pending'?`<span class="vbadge pend">${I.clock}Awaiting admin approval</span>`:''}${statusTag(p,'margin:0;vertical-align:0;align-self:center')}${indSticker(p,true)}<span class="vbadge pref ${p.pref}">${p.pref==='both'?I.wa+I.mail:p.pref==='whatsapp'?I.wa:I.mail}${prefLabel}</span></div>
       </div>
       ${actions}
       ${how}
@@ -2288,7 +2291,7 @@ function introEmail(id){
         <div class="mini" style="margin:0">${av(m,46)}<span><b>${esc(m.name)}</b> ${statusTag(m)}<small style="display:block">${esc(m.role)} · ${esc(m.company)} · ${esc(SCHOOLS[m.schools[0].school].full)}, Class of ${m.schools[0].year}</small></span></div>
         ${used?`<p class="notice" style="margin:0">${I.check}<span>This link was already used. You ${r.status==='accepted'?'accepted':'declined'} this intro.</span></p>`
           :`<div class="ea"><button class="btn ghost" data-act="intro-decline" data-id="${id}">Decline</button><button class="btn primary" data-act="intro-accept" data-id="${id}">${I.check}Accept</button></div>`}
-        <p class="fine">If you accept, ${esc(m.first)} can reach you on ${p.pref==='whatsapp'?'WhatsApp':'email'}, your preferred channel. If you decline, ${esc(m.first)} sees a polite note and none of your details. Each button works once and expires in 14 days. We won’t send reminders.</p>
+        <p class="fine">If you accept, ${esc(m.first)} can reach you on ${prefName(p)}, your preferred ${p.pref==='both'?'channels':'channel'}. If you decline, ${esc(m.first)} sees a polite note and none of your details. Each button works once and expires in 14 days. We won’t send reminders.</p>
       </div>
     </div>
     <div class="row"><button class="btn ghost" data-act="close">Close</button></div>`);
@@ -2463,20 +2466,20 @@ function strengthPanel(p){
     ${items.map(([k,t,d])=>`<button class="todo ${d?'done':''}" data-act="edit" data-kind="${k}"><span class="ck">${d?I.check:''}</span>${t}</button>`).join('')}</section>`;
 }
 const yearOpts=(sel,from=NOW_YEAR+3,to=1990)=>{let o='';for(let y=from;y>=to;y--) o+=`<option value="${y}" ${+sel===y?'selected':''}>${y}</option>`;return o;};
-/* Contact sharing, used by sign-up (j-) and Contact info (e-). Members share email, WhatsApp or both, and pick one as preferred. */
+/* Contact sharing, used by sign-up (j-) and Contact info (e-). Members share email, WhatsApp or both, and prefer one of them or both. */
 function contactFields(px,d){
   const share=d.shareEmail!==false, pref=d.pref||(d.phone?'whatsapp':'email');
   return `<p class="req-note" style="margin-top:0">Every member of the network can see what you share. Share at least one.</p>
     <div class="field" id="fw-${px}-share"><label class="check"><input type="checkbox" id="${px}-share" ${share?'checked':''}><span>Share my email${d.email?` <b>${esc(d.email)}</b>`:''}</span></label><p class="err" hidden></p></div>
     ${fld(px+'-phone','WhatsApp number',`<input type="tel" id="${px}-phone" value="${esc(d.phone||'')}" placeholder="+1 (617) 555-0100">`,'<p class="hint"><span>Include the country code. Israeli numbers work too. Leave empty to not share WhatsApp.</span></p>')}
-    <div class="field" id="fw-${px}-pref"><span class="fl">Preferred way to be reached*</span><div class="radios"><label><input type="radio" name="${px}-pref" value="whatsapp" ${pref==='whatsapp'?'checked':''}>${I.wa}WhatsApp</label><label><input type="radio" name="${px}-pref" value="email" ${pref==='email'?'checked':''}>${I.mail}Email</label></div><p class="err" hidden></p></div>`;
+    <div class="field" id="fw-${px}-pref"><span class="fl">Preferred way to be reached*</span><div class="radios"><label><input type="radio" name="${px}-pref" value="whatsapp" ${pref==='whatsapp'?'checked':''}>${I.wa}WhatsApp</label><label><input type="radio" name="${px}-pref" value="email" ${pref==='email'?'checked':''}>${I.mail}Email</label><label><input type="radio" name="${px}-pref" value="both" ${pref==='both'?'checked':''}>${I.wa}${I.mail}Both</label></div><p class="err" hidden></p></div>`;
 }
 function readContactFields(px){
   let ok=true;
   const ph=cleanPhone(val(px+'-phone')), share=document.getElementById(px+'-share').checked, pref=document.querySelector(`input[name=${px}-pref]:checked`)?.value;
   if(!phoneOk(ph)){ fieldErr(px+'-phone','Enter a full number with country code, using digits only (e.g. +972 54 123 4567)'); ok=false; } else fieldErr(px+'-phone','');
   if(!share&&!ph){ fieldErr(px+'-share','Share your email, add a WhatsApp number, or both'); ok=false; } else fieldErr(px+'-share','');
-  const prefErr=!pref?'Choose how you prefer to be reached':pref==='whatsapp'&&!ph?'Add a WhatsApp number, or prefer email':pref==='email'&&!share?'Share your email, or prefer WhatsApp':'';
+  const prefErr=!pref?'Choose how you prefer to be reached':pref==='whatsapp'&&!ph?'Add a WhatsApp number, or prefer email':pref==='email'&&!share?'Share your email, or prefer WhatsApp':pref==='both'&&(!ph||!share)?'For both, share your email and add a WhatsApp number':'';
   fieldErr(px+'-pref',prefErr); if(prefErr) ok=false;
   return ok?{phone:ph,shareEmail:share,pref}:null;
 }
@@ -3523,7 +3526,7 @@ document.addEventListener('click',e=>{
     case 'send-request': sendRequest(id); break;
     case 'pending': toast(`Waiting for ${esc(byId(id).first)} to accept`,LIVE?null:{act:'preview-email',id,label:'See the email'}); break;
     case 'accept': case 'decline': { const ok=t.dataset.act==='accept', p=byId(id), done=()=>{ S.incoming.delete(id); if(ok) logInteraction(id,'Intro accepted'); softRender(id); render();
-        toast(ok?`You accepted ${esc(p.first)}’s intro. ${esc(p.first)} can now reach you on your ${me().pref==='whatsapp'?'WhatsApp':'email'}.`:'Intro declined. They see a polite note, nothing else.'); };
+        toast(ok?`You accepted ${esc(p.first)}’s intro. ${esc(p.first)} can now reach you on your ${prefName(me())}.`:'Intro declined. They see a polite note, nothing else.'); };
       if(LIVE) API.respondIntro(S.introIds[id],ok).then(done).catch(e=>toast(liveErr(e))); else done(); break; }
     case 'withdraw': { const r=lastIntro(id), done=()=>{ S.pending.delete(id); if(r&&r.status==='pending'){ r.status='withdrawn'; r.respondedAt=new Date().toISOString(); } render(); toast('Intro withdrawn'); };
       if(LIVE&&r) API.withdrawIntro(r.uid).then(done).catch(e=>toast(liveErr(e))); else done(); break; }
