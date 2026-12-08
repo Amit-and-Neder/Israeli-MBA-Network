@@ -1127,7 +1127,13 @@ const uni=k=>SCHOOL_UNI[k]||(SCHOOLS[k]&&SCHOOLS[k].tag)||k;
 const schoolRegionTag = k => SCHOOLS[k].region==='US'?'(US)':'(EU)';
 const schoolLabel = k => `${k} ${schoolRegionTag(k)}`;
 const schoolsAZ = keys => [...keys].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
-const schoolOptions = sel => schoolsAZ(Object.keys(SCHOOLS)).map(k=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(schoolLabel(k))}</option>`).join('');
+/* School picker (sign-up and Edit education): university - school, A–Z, US then Europe. The member's pick is the school group they're in. */
+const SCHOOL_PICK={"Harvard Business School": "Harvard University - Harvard Business School (HBS)", "Stanford GSB": "Stanford University - Graduate School of Business (GSB)", "Wharton": "University of Pennsylvania - The Wharton School", "Chicago Booth": "University of Chicago - Booth School of Business", "Kellogg": "Northwestern University - Kellogg School of Management", "Columbia Business School": "Columbia University - Columbia Business School", "MIT Sloan": "MIT - Sloan School of Management", "Berkeley Haas": "UC Berkeley - Haas School of Business", "Yale SOM": "Yale University - Yale School of Management (SOM)", "Tuck": "Dartmouth College - Tuck School of Business", "NYU Stern": "New York University (NYU) - Stern School of Business", "Duke Fuqua": "Duke University - Fuqua School of Business", "Michigan Ross": "University of Michigan - Ross School of Business", "UCLA Anderson": "UCLA - Anderson School of Management", "Cornell Johnson": "Cornell University - SC Johnson College of Business", "UVA Darden": "University of Virginia - Darden School of Business", "CMU Tepper": "Carnegie Mellon University - Tepper School of Business", "Texas McCombs": "University of Texas at Austin - McCombs School of Business", "USC Marshall": "University of Southern California - Marshall School of Business", "UNC Kenan-Flagler": "University of North Carolina - Kenan-Flagler Business School", "Emory Goizueta": "Emory University - Goizueta Business School", "WashU Olin": "Washington University in St. Louis - Olin Business School", "Georgetown McDonough": "Georgetown University - McDonough School of Business", "Indiana Kelley": "Indiana University - Kelley School of Business", "Rice Jones": "Rice University - Jones Graduate School of Business", "Vanderbilt Owen": "Vanderbilt University - Owen Graduate School of Management", "Notre Dame Mendoza": "University of Notre Dame - Mendoza College of Business", "Georgia Tech Scheller": "Georgia Tech - Scheller College of Business", "Minnesota Carlson": "University of Minnesota - Carlson School of Management", "Florida Warrington": "University of Florida - Warrington College of Business", "Wisconsin School of Business": "University of Wisconsin–Madison - Wisconsin School of Business", "UW Foster": "University of Washington - Foster School of Business", "Ohio State Fisher": "Ohio State University - Fisher College of Business", "ASU W. P. Carey": "Arizona State University - W. P. Carey School of Business", "Penn State Smeal": "Penn State University - Smeal College of Business", "Purdue Daniels": "Purdue University - Daniels School of Business", "BYU Marriott": "Brigham Young University (BYU) - Marriott School of Business", "Texas A&M Mays": "Texas A&M University - Mays Business School", "BU Questrom": "Boston University - Questrom School of Business", "Babson Olin": "Babson College - Olin Graduate School of Business", "INSEAD": "INSEAD", "London Business School": "London Business School (LBS)", "HEC Paris": "HEC Paris", "IESE": "University of Navarra - IESE Business School", "IE Business School": "IE University - IE Business School", "ESADE": "Ramon Llull University - ESADE Business School", "Oxford Saïd": "University of Oxford - Saïd Business School", "Cambridge Judge": "University of Cambridge - Judge Business School", "IMD": "IMD Business School", "SDA Bocconi": "Bocconi University - SDA Bocconi School of Management", "ESSEC": "ESSEC Business School", "ESCP": "ESCP Business School", "University of St. Gallen": "University of St. Gallen (HSG)", "Rotterdam School of Management": "Erasmus University Rotterdam - Rotterdam School of Management (RSM)", "Warwick Business School": "University of Warwick - Warwick Business School", "Imperial College Business School": "Imperial College London - Imperial College Business School", "Mannheim Business School": "University of Mannheim - Mannheim Business School", "WHU – Otto Beisheim": "WHU – Otto Beisheim School of Management", "Copenhagen Business School": "Copenhagen Business School", "Alliance Manchester Business School": "University of Manchester - Alliance Manchester Business School"};
+/* Who can join: the top 20 US and top 10 European business schools. Only these appear in the picker; the rest of SCHOOLS stays so old data still shows. */
+const TOP_SCHOOLS=['Stanford GSB','Wharton','Kellogg','Chicago Booth','MIT Sloan','Harvard Business School','Columbia Business School','Berkeley Haas','Tuck','Yale SOM','Michigan Ross','NYU Stern','UVA Darden','Duke Fuqua','Cornell Johnson','CMU Tepper','UCLA Anderson','Texas McCombs','USC Marshall','UNC Kenan-Flagler',
+  'INSEAD','London Business School','HEC Paris','IESE','IE Business School','ESADE','Oxford Saïd','Cambridge Judge','IMD','SDA Bocconi'];
+const pickLabel=k=>SCHOOL_PICK[k]||(SCHOOLS[k]&&SCHOOLS[k].full)||k;
+const schoolOptions = sel => [['US','United States'],['Europe','Europe']].map(([r,name])=>`<optgroup label="${name}">${Object.keys(SCHOOLS).filter(k=>SCHOOLS[k].region===r&&(TOP_SCHOOLS.includes(k)||k===sel)).sort((a,b)=>pickLabel(a).localeCompare(pickLabel(b),'en',{sensitivity:'base'})).map(k=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(pickLabel(k))}</option>`).join('')}</optgroup>`).join('');
 const INDUSTRIES = {
   'Technology':['technology','tech','software','big tech'],
   'Healthcare':['healthcare','health care','digital health','health tech','healthtech','health','biotech','pharma','medtech'],
@@ -2547,9 +2553,9 @@ function openEdit(kind,idx){
     const isNew = idx===undefined||idx===''; const s=isNew?{school:'',program:'MBA',year:NOW_YEAR+1}:p.schools[+idx];
     const only = !isNew && p.schools.length===1;
     html=editShell(isNew?'Add education':'Edit education',`<p class="req-note">* Indicates required</p>
-      ${fld('e-school','School*',`<select id="e-school"><option value="">Select your MBA program</option>${schoolOptions(s.school)}</select>`)}
+      ${fld('e-school','Business school*',`<select id="e-school"><option value="">Select your business school</option>${schoolOptions(s.school)}</select>`)}
       ${fld('e-prog','Program*',`<select id="e-prog">${PROGRAMS.map(x=>`<option ${x===s.program?'selected':''}>${x}</option>`).join('')}</select>`)}
-      <div class="two">${fld('e-ystart','Start year*',`<select id="e-ystart">${yearOpts(s.start||s.year-2,NOW_YEAR)}</select>`)}${fld('e-yend','Class year (or expected)*',`<select id="e-yend">${yearOpts(s.year)}</select>`)}</div>
+      <div class="two">${fld('e-ystart','Start year*',`<select id="e-ystart">${yearOpts(s.start||s.year-2,NOW_YEAR)}</select>`)}${fld('e-yend','Graduation year*',`<select id="e-yend">${yearOpts(s.year)}</select>`)}</div>
       ${fld('e-conc','Concentration',`<input type="text" id="e-conc" value="${esc(s.concentration||'')}" placeholder="Ex: Entrepreneurship & Innovation" maxlength="80">`)}
       ${fld('e-clubs','Clubs',`<input type="text" id="e-clubs" value="${esc((s.clubs||[]).join(', '))}" placeholder="Ex: Israeli Business Club, Product Management Club" maxlength="200">`,'<p class="hint"><span>Separate clubs with commas</span></p>')}
       <div class="notice">${I.shield}<span>Your school and class year are the first thing members see. ${isNew?'A new school is marked verified once you confirm your school email.':'Changing your school sends a new verification link to your school email.'}</span></div>
@@ -2924,9 +2930,8 @@ async function joinPdf(file){
     J.liurl=r.url;
     r.career.forEach(c=>{ if(!d.career.some(x=>x.company===c.company&&x.years===c.years)) d.career.push({...c,src:'pdf'}); });
     const mba=r.education.find(e=>matchSchool(e.school)&&/mba|business administration/i.test(e.degree))||r.education.find(e=>matchSchool(e.school));
-    if(mba) d.schools=[{school:matchSchool(mba.school),program:'MBA',year:mba.end,start:mba.start}];
     d.src={name:'pdf',edu:mba?'pdf':'',role:'pdf'};
-    J.found={...r,mba:mba?matchSchool(mba.school):null,locMapped:loc};
+    J.found={...r,mba:mba?matchSchool(mba.school):null,mbaRaw:mba||null,locMapped:loc};
     J.pdf='done';
   }catch(err){ clearTimeout(timer); J.pdf='none';
     J.pdfErr=err.code==='too-big'?'That file is over 10 MB. A LinkedIn profile PDF is much smaller: on your profile, Resources → Save to PDF.'
@@ -3049,7 +3054,7 @@ function viewJoin(){
       ${J.pdf==='done'?`<ul class="gotlist">
         ${row('Name',esc(d.first+' '+d.last),1)}${row('Email',esc(d.email),1)}${row('Headline',esc(d.role),1)}
         ${row('Location',f.location?esc(f.location)+(f.locMapped&&f.locMapped!==f.location?` <span class="muted" style="font-weight:400">→ ${esc(f.locMapped)}</span>`:''):'',1)}
-        ${row('MBA',d.schools[0]&&f.mba?`${classBadge(d.schools[0])} ${esc(SCHOOLS[d.schools[0].school].full)}`:'',1)}
+        ${row('MBA',f.mba?`${esc(pickLabel(f.mba))}${f.mbaRaw&&f.mbaRaw.end?`, ${f.mbaRaw.end}`:''} <span class="muted" style="font-weight:400">· you confirm it next</span>`:'',1)}
         ${row('Career',f.career.length?`${f.career.length} position${f.career.length>1?'s':''}`:'',1)}
         ${row('About',f.about?'Imported from your summary':'',1)}
       </ul>`:`<div class="drop" style="margin-top:0">
@@ -3065,21 +3070,22 @@ function viewJoin(){
   }
   if(J.step==='review'){
     const srcTag=s=>s==='li'?'<span class="src">LINKEDIN</span>':s==='pdf'?'<span class="src pdf">PDF</span>':'<span class="src you">YOU</span>';
-    const e=d.schools[0]||{school:'',program:'MBA',year:NOW_YEAR+1,start:NOW_YEAR-1};
+    const e=d.schools[0]||{school:'',program:'MBA',year:'',start:''}, fm=J.found&&J.found.mbaRaw;
     body=`<div class="jcard">
       <h1>Review your profile</h1><p class="lead">This is what members will see. Edit anything that’s off.</p>
       <div class="jsec field jphoto" id="fw-j-photo"><span class="jphoto-av" id="j-photo-prev">${joinPhotoPrev(d.photo)}</span>
         <span class="jphoto-t"><b>Profile photo*</b><small>Every member has a clear photo of their face, so people recognize each other. JPG or PNG.</small>
         <span class="btn sm ghost pill upload">${I.camera}${d.photo?'Change photo':'Upload photo'}<input type="file" id="j-photo" accept="image/*" aria-label="Upload your profile photo"></span><p class="err" hidden></p></span></div>
       <div class="two">${fld('j-first','First name*',`<input type="text" id="j-first" value="${esc(d.first)}" maxlength="${LIMITS.name}">`)}${fld('j-last','Last name*',`<input type="text" id="j-last" value="${esc(d.last)}" maxlength="${LIMITS.name}">`)}</div>
+      <div class="jsec jmba"><h3>${I.cap.replace('<svg','<svg width="17" height="17"')}Your MBA*</h3>
+        <p class="hint" style="margin:-4px 0 10px"><span>Choose your business school and graduation year. This is the school group you’ll appear in.${fm?` Your LinkedIn PDF lists <b>${esc(fm.school)}</b>${fm.end?`, ${fm.end}`:''}.`:''}</span></p>
+        ${fld('j-school','Business school*',`<select id="j-school"><option value="">Select your business school</option>${schoolOptions(e.school)}</select>`)}
+        <div class="two" style="margin-top:12px">${fld('j-year','Graduation year*',`<select id="j-year"><option value="">Select year</option>${yearOpts(e.year)}</select>`)}<span></span></div></div>
       <div class="jsec">${liSignup()?`<p class="hint" style="margin:0"><span>Your email comes from your LinkedIn account. You’ll sign in with LinkedIn in the last step.</span></p>`:J.pdfEmail
         ? fld('j-email','Email*',`<input type="email" id="j-email" value="${esc(J.pdfEmail)}" readonly aria-readonly="true" class="locked">`,'<p class="hint"><span>From your LinkedIn PDF. To use a different email, change it on LinkedIn and download the PDF again.</span></p>')
         : fld('j-email','Email*',`<input type="email" id="j-email" value="${esc(d.email||'')}" placeholder="you@example.com">`,'<p class="hint"><span>We send your registration email here once an admin approves you.</span></p>')}</div>
       <div class="jsec">${fld('j-head','Headline*',`<input type="text" id="j-head" value="${esc(d.role)}" maxlength="${LIMITS.headline}" placeholder="Ex: MBA Candidate · ex-PM at Monday.com">`)}</div>
       <div class="jsec">${fld('j-about','About',`<textarea id="j-about" maxlength="${LIMITS.about}" placeholder="A few lines about your background and what you’re looking for">${esc(d.about||'')}</textarea>`)}</div>
-      <div class="jsec"><h3>${I.cap.replace('<svg','<svg width="17" height="17"')}Your MBA ${d.src.edu==='pdf'?srcTag('pdf'):''}</h3>
-        <div class="two">${fld('j-school','School*',`<select id="j-school"><option value="">Select your MBA program</option>${schoolOptions(e.school)}</select>`)}
-        ${fld('j-year','Class year*',`<select id="j-year">${yearOpts(e.year)}</select>`)}</div></div>
       <div class="jsec"><h3>${I.building.replace('<svg','<svg width="17" height="17"')}Career path</h3>
         ${d.career.length?d.career.map((c,i)=>`<div class="exrow">${logo(c.company,false,'','',i)}<span class="t"><b>${esc(c.role)} · ${esc(c.company)}</b><small>${esc(c.years)}${c.location?' · '+esc(c.location):''}</small></span>${srcTag(c.src)}<button class="ibtn" data-act="join-rm" data-idx="${i}" aria-label="Remove ${esc(c.company)}">${I.x}</button></div>`).join(''):'<p class="muted" style="margin:0;font-size:14px">No positions yet. You can add them from your profile anytime.</p>'}
       </div>
@@ -3091,7 +3097,7 @@ function viewJoin(){
   }
   if(J.step==='verify'){
     const e=d.schools[0], sc=SCHOOLS[e.school];
-    const ev=`<div class="ev">${d.src.name==='pdf'?`<span class="evc ok">${I.check}Profile imported from LinkedIn PDF</span>`:`<span class="evc no">${I.x}Filled in by hand</span>`}${d.src.edu==='pdf'?`<span class="evc ok">${I.check}LinkedIn lists ${esc(sc.tag)} ${yy(e.year)}</span>`:J.manual?'':`<span class="evc no">${I.x}${esc(sc.tag)} not found on LinkedIn PDF</span>`}${J.liurl?`<span class="evc ok">${I.link}LinkedIn URL added</span>`:''}</div>`;
+    const ev=`<div class="ev">${d.src.name==='pdf'?`<span class="evc ok">${I.check}Profile imported from LinkedIn PDF</span>`:`<span class="evc no">${I.x}Filled in by hand</span>`}${J.found&&J.found.mba===e.school?`<span class="evc ok">${I.check}LinkedIn PDF lists ${esc(uni(e.school))}</span>`:J.manual?'':`<span class="evc no">${I.x}${esc(uni(e.school))} not found on LinkedIn PDF</span>`}${J.liurl?`<span class="evc ok">${I.link}LinkedIn URL added</span>`:''}</div>`;
     let main='';
     if(J.reqSent){
       main=`<div class="notice" style="background:var(--warm-soft);color:var(--warm)">${I.clock}<span><b>Request sent to the admins.</b> Most requests are reviewed within a day. We’ll email ${esc(d.email)} once you’re approved.${LIVE?'':' <i>(Demo mode: no email was actually sent.)</i>'}</span></div>
@@ -3129,7 +3135,7 @@ function joinReadReview(){
   const J=S.join, d=J.draft; let ok=true;
   const need=(id,msg)=>{ const bad=!val(id); fieldErr(id,bad?msg:''); if(bad) ok=false; };
   const needName=(id,msg)=>{ const m=nameErr(val(id),msg); fieldErr(id,m); if(m) ok=false; };
-  needName('j-first','Enter your first name'); const em=J.pdfEmail||val('j-email'); if(!liSignup()){ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ fieldErr('j-email','Enter a valid email address'); ok=false; } else fieldErr('j-email',''); } needName('j-last','Enter your last name'); need('j-head','Enter a headline'); need('j-school','Select your school');
+  needName('j-first','Enter your first name'); const em=J.pdfEmail||val('j-email'); if(!liSignup()){ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ fieldErr('j-email','Enter a valid email address'); ok=false; } else fieldErr('j-email',''); } needName('j-last','Enter your last name'); need('j-head','Enter a headline'); need('j-school','Select your business school'); need('j-year','Select your graduation year');
   const c=readContactFields('j'); if(!c) ok=false;
   if(!d.photo){ fieldErr('j-photo','Add a photo of your face. Every member needs one.'); ok=false; } else fieldErr('j-photo','');
   if(!ok) return false;
