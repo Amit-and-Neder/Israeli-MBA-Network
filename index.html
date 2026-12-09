@@ -1,12 +1,12 @@
 <!doctype html><html><head><meta charset=utf8><meta name="description" content="The private network of Israeli MBA alumni and students in the US and Europe."><meta property="og:type" content="website"><meta property="og:site_name" content="Ba-mba"><meta property="og:url" content="https://ba-mba.com/"><meta property="og:title" content="Ba-mba · The Israeli MBA network"><meta property="og:description" content="The private network of Israeli MBA alumni and students in the US and Europe."><meta property="og:image" content="https://ba-mba.com/assets/og-image.jpg"><meta property="og:image:secure_url" content="https://ba-mba.com/assets/og-image.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ba-mba, the Israeli MBA network"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Ba-mba · The Israeli MBA network"><meta name="twitter:description" content="The private network of Israeli MBA alumni and students in the US and Europe."><meta name="twitter:image" content="https://ba-mba.com/assets/og-image.jpg"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://ipslqfrtebxtugcoechb.supabase.co https://randomuser.me; connect-src 'self' https://ipslqfrtebxtugcoechb.supabase.co wss://ipslqfrtebxtugcoechb.supabase.co https://cdnjs.cloudflare.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Ba-mba · The Israeli MBA network</title>
-<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
-<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png?v=2" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#EEF2FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1020" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ba-mba">
@@ -409,7 +409,8 @@ button.pstatus:hover{border-color:var(--accent)}
 .post-h .who{flex:1;min-width:0;text-align:left}
 .post-h .who small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pmeta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
-.pdate{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pdate{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;text-decoration:none}
+a.pdate:hover{color:var(--accent-text);text-decoration:underline}
 .ptag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--tc-soft);color:var(--tc);white-space:nowrap}
 .plink{color:var(--accent-text);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
 .plink:hover{text-decoration-thickness:2px}
@@ -1042,6 +1043,7 @@ const I = {
   camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
   copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
 };
 /* The public address of the site (the login / sign-up page). Used in invite messages.
@@ -1299,7 +1301,7 @@ function saveStars(){ if(LIVE) return; try{ localStorage.setItem(STARS_KEY,JSON.
 
 /* ---------- state ---------- */
 const S = {
-  view:'home', params:{}, stack:[],
+  view:'home', params:{}, loaded:false,   // loaded: the network's members and posts are in (live mode loads them after login)
   pending:new Set(), incoming:new Set([25,16]),
   /* every intro request: {to, note, status:'pending'|'accepted'|'declined', sentAt, respondedAt}. "Connects" KPI = intros.length */
   intros:[],
@@ -1449,18 +1451,130 @@ function runSearch(q){
   return {base,list,facets,rest};
 }
 
-/* ---------- router ---------- */
-function go(view,params={},push=true){
-  if(push) S.stack.push({view:S.view,params:S.params});
-  S.view=view; S.params=params;
-  if(view==='profile'){ S.viewed = [params.id,...S.viewed.filter(x=>x!==params.id)].slice(0,12); }
-  closeModal(); render(); window.scrollTo(0,0);
+/* ---------- router ----------
+   Every view has its own address, kept in the browser's history, so links can be shared and Back and refresh work:
+     /  ·  /search?q=…&school=…&sort=…  ·  /p/<member id>  ·  /company/<slug>  ·  /people/<rail>  ·  /feed?type=…&school=…
+     /feed/post/<post id>  ·  /network  ·  /admin/join-requests  ·  /admin/reports  ·  /me  ·  /settings  ·  /join
+   Addresses carry database ids and search words only, never emails, phones or other private data.
+   The page's preview (og: tags) is the same for every address, so a shared link doesn't say whose profile it is. */
+const slug = s => String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const coKey = co => slug(co)||String(co||'');
+/* Members: their database id (live) or their place in the sample list (demo). */
+const pidOf = id => { const p=byId(id); return p&&p.uid?p.uid:String(id); };
+function idOfPid(pid){
+  if(LIVE){ if(pid===me().uid) return ME; return UID.has(pid)?UID.get(pid):null; }
+  return /^\d+$/.test(pid)&&P[+pid]?+pid:null;
 }
-function back(){ const prev=S.stack.pop(); if(prev){S.view=prev.view;S.params=prev.params;render();window.scrollTo(0,0)} else go('home',{},false); }
+function resolveCo(key){ return [...new Set(P.flatMap(p=>[p.curCompany,...p.prev,...p.career.map(c=>c.company)]).filter(Boolean))].find(c=>coKey(c)===key)||null; }
+const findPost = k => S.feed.posts.find(x=>String(x.id)===String(k));
+const FEED_KINDS=['job','hiring','event'];
+function routeOf(v=S.view,p=S.params){
+  const qs=pairs=>{ const u=new URLSearchParams(); pairs.forEach(([k,x])=>{ if(x!=null&&x!=='') u.append(k,x); }); const t=u.toString(); return t?'?'+t:''; };
+  switch(v){
+    case 'home': return '/';
+    case 'results': { const pairs=[['q',S.query]]; FILTER_DEFS.forEach(([k])=>(S.filters[k]||[]).forEach(x=>pairs.push([k,x]))); if(S.sort&&S.sort!=='relevance') pairs.push(['sort',S.sort]); return '/search'+qs(pairs); }
+    case 'profile': return '/p/'+encodeURIComponent(p.pid!=null?p.pid:pidOf(p.id));
+    case 'company': return '/company/'+encodeURIComponent(p.slug||coKey(p.co));
+    case 'list': return '/people/'+encodeURIComponent(p.key);
+    case 'feed': return '/feed'+qs([['type',S.feedFilter!=='all'?S.feedFilter:''],['school',S.feedSchool||'']]);
+    case 'post': return '/feed/post/'+encodeURIComponent(p.post);
+    case 'network': return S.netTab==='joinreqs'?'/admin/join-requests':S.netTab==='reports'?'/admin/reports':'/network';
+    case 'me': case 'settings': case 'join': return '/'+v;
+  }
+  return null;
+}
+/* An address -> {view, params, …}, or null if it isn't one of ours. */
+function parseRoute(loc=location){
+  let seg; try{ seg=loc.pathname.replace(/\/+$/,'').split('/').slice(1).map(decodeURIComponent); }catch(_){ return null; }
+  const q=new URLSearchParams(loc.search), [a,b,c]=seg, n=seg.length;
+  if(!a||(a==='index.html'&&n===1)) return {view:'home'};
+  if(n===1&&a==='search'){
+    const filters={}; FILTER_DEFS.forEach(([k])=>{ const xs=q.getAll(k).filter(Boolean); if(xs.length) filters[k]=[...new Set(xs)]; });
+    return {view:'results',query:(q.get('q')||'').trim(),filters,sort:['year','name'].includes(q.get('sort'))?q.get('sort'):'relevance'};
+  }
+  if(n===2&&a==='p'&&b) return {view:'profile',params:{pid:b}};
+  if(n===2&&a==='company'&&b) return {view:'company',params:{slug:b}};
+  if(n===2&&a==='people'&&b) return {view:'list',params:{key:b}};
+  if(n===1&&a==='feed') return {view:'feed',type:FEED_KINDS.includes(q.get('type'))?q.get('type'):'all',school:Object.hasOwn(SCHOOLS,q.get('school')||'')?q.get('school'):''};
+  if(n===3&&a==='feed'&&b==='post'&&c) return {view:'post',params:{post:c}};
+  if(n===1&&a==='network') return {view:'network'};
+  if(n===2&&a==='admin'&&b==='join-requests') return {view:'network',tab:'joinreqs'};
+  if(n===2&&a==='admin'&&b==='reports') return {view:'network',tab:'reports'};
+  if(n===1&&['me','settings','join'].includes(a)) return {view:a};
+  return null;
+}
+function applyRoute(r){
+  S.view=r.view; S.params=r.params||{}; S.pill=null;
+  if(r.view==='results'){ S.query=r.query; S.filters=r.filters; S.sort=r.sort; S.showFilters=false; }
+  if(r.view==='feed'){ S.feedFilter=r.type; S.feedSchool=r.school; }
+  if(r.view==='network'){ if(r.tab) S.netTab=r.tab; else if(S.netTab==='joinreqs'||S.netTab==='reports') S.netTab='stars'; }
+  if(r.view==='join'&&!S.join){ S.view='home'; S.params={}; }   // /join only means something while you're signing up or logging in
+}
+/* Sign-in links come back with ?code= (or a token in #…). Supabase reads it from the address, so leave the address alone until then. */
+const authInUrl = () => /[?&](code|error|review)=/.test(location.search)||/access_token|error=/.test(location.hash);
+const here = () => location.pathname+location.search;
+const histState = () => history.state&&history.state.bamba ? history.state : {bamba:1,d:0,y:0};
+function writeUrl(url,push){
+  if(!url||authInUrl()) return;
+  const cur=histState();
+  try{
+    if(push&&url!==here()){ history.replaceState({...cur,y:window.scrollY},''); history.pushState({bamba:1,d:cur.d+1,y:0},'',url); }
+    else if(url!==here()||!(history.state&&history.state.bamba)) history.replaceState({...cur,y:push?0:cur.y},'',url);
+  }catch(_){ }   // Safari limits how often the address can change; the app keeps working without it
+}
+function go(view,params={},push=true){
+  if(S.booting) push=false;
+  if(view==='profile'&&params.id!=null){ params={...params,pid:pidOf(params.id)}; S.viewed=[params.id,...S.viewed.filter(x=>x!==params.id)].slice(0,12); }
+  if(view==='company'&&params.co) params={...params,slug:coKey(params.co)};
+  S.view=view; S.params=params;
+  closeModal(); writeUrl(routeOf(),push); render(); window.scrollTo(0,0);
+}
+/* In-app Back: the browser's Back while there's an earlier page of ours, otherwise home. */
+function back(){ if(histState().d>0) history.back(); else go('home'); }
+window.addEventListener('popstate',e=>{
+  if(authInUrl()||S.view==='review') return;
+  closeModal();
+  if((LIVE&&!me().uid)||S.firstRun){ if(S.join){ S.view='join'; writeUrl('/join',false); render(); } return; }   // logged out: the login page stays
+  const r=parseRoute(); applyRoute(r||{view:'home'}); render();
+  window.scrollTo(0,(e.state&&e.state.y)||0);
+  if(!r) toast('Page not found');
+});
+/* Logged out on a deep link: remember it, and open it after login. */
+const AFTER_KEY='bamba-after-login';
+function rememberRoute(r){
+  if(!r||['home','join'].includes(r.view)) return;
+  try{ sessionStorage.setItem(AFTER_KEY,JSON.stringify({url:here(),at:Date.now()})); }catch(_){ }
+}
+function goAfterLogin(){
+  let saved=null; try{ saved=JSON.parse(sessionStorage.getItem(AFTER_KEY)||'null'); sessionStorage.removeItem(AFTER_KEY); }catch(_){ }
+  const r=saved&&Date.now()-saved.at<86400e3?parseRoute(new URL(saved.url,location.origin)):null;
+  if(r&&r.view!=='join'){ applyRoute(r); go(S.view,S.params,false); } else go('home',{},false);
+}
+/* Unknown member, company or post (or one you can't see): home, with a note. */
+function notFound(){
+  setTimeout(()=>{ go('home',{},false); toast('Page not found'); });
+  return `<main><div class="wrap page"></div></main>`;
+}
+const viewLoading = () => `<main><div class="wrap page"><p class="muted" style="text-align:center;padding:48px 0">Loading…</p></div></main>`;
+/* Share a profile or post: the phone's share sheet, or copy the link. Only members can open it. */
+function shareLink(path){
+  const url=SITE_URL.replace(/\/$/,'')+path;
+  if(navigator.share&&PHONE_OS){ navigator.share({title:'Ba-mba',url}).catch(()=>{}); return; }
+  const ok=()=>toast('Link copied. Only Ba-mba members can open it.'), fail=()=>toast(`Copy this link: ${esc(url)}`,null,9000);
+  try{ navigator.clipboard.writeText(url).then(ok,fail); }catch(_){ fail(); }
+}
+function pageTitle(){
+  const v=S.view;
+  if(v==='profile'){ const id=S.params.pid!=null?idOfPid(S.params.pid):S.params.id, p=id!=null&&byId(id); return p?p.name:''; }
+  if(v==='company') return S.params.co||'';
+  if(v==='results') return S.query?`${S.query} · Search`:'Search';
+  if(v==='list'){ try{ return railData(S.params.key).title; }catch(_){ return ''; } }
+  return {feed:'Feed',post:'Post',network:S.netTab==='joinreqs'?'Join requests':S.netTab==='reports'?'Reports':'My network',me:'Your profile',settings:'Settings',join:'Join',review:'Review request'}[v]||'';
+}
 function doSearch(q){
   q=(q||'').trim(); S.query=q; S.filters={}; S.showFilters=false;
   if(q){ S.recent=[q,...S.recent.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,4); }
-  if(S.view==='results') { S.params={}; render(); window.scrollTo(0,0); } else go('results');
+  go('results');
 }
 
 /* ---------- components ---------- */
@@ -1798,14 +1912,15 @@ function viewProfile(id){
   const prefLabel = 'Prefers '+prefName(p);
   const how = isMe ? '' : `<div class="how">${I.spark.replace('<svg','<svg width="18" height="18"')}<span>${cg.length?`You share: <b>${esc(cg[0][1])}</b>.`:'Everyone here joined to be reached, so a short intro goes a long way.'}</span></div>`;
   const st = connState(id);
+  const share = cls => `<button class="${cls}" data-act="share" data-path="${esc(routeOf('profile',{id}))}">${I.share}Share</button>`;
   const actions = isMe ? `<div class="pactions">
       <button class="btn ghost pill" data-act="edit" data-kind="contact">${I.mail}Contact info</button>
       <button class="btn ghost pill" data-act="join-start" data-mode="sync">${I.link}Update from LinkedIn</button>
-      <button class="btn ghost pill" data-act="nav" data-view="settings">${I.shield}Account settings</button></div>`
+      <button class="btn ghost pill" data-act="nav" data-view="settings">${I.shield}Account settings</button>${share('btn ghost pill')}</div>`
     : st==='unlocked' ? `<div class="pactions">${starBtn(id,'lg')}
       ${contactWays(p).includes('email')?`<button class="btn lg mail" data-act="email" data-id="${id}">${I.mail}Email${prefers(p,'email')?'<span class="pref-dot">PREFERRED</span>':''}</button>`:''}
-      ${contactWays(p).includes('whatsapp')?`<button class="btn lg wa" data-act="wa" data-id="${id}">${I.wa}WhatsApp${prefers(p,'whatsapp')?'<span class="pref-dot">PREFERRED</span>':''}</button>`:''}</div>`
-    : `<div class="pactions">${starBtn(id,'lg')}</div>`;
+      ${contactWays(p).includes('whatsapp')?`<button class="btn lg wa" data-act="wa" data-id="${id}">${I.wa}WhatsApp${prefers(p,'whatsapp')?'<span class="pref-dot">PREFERRED</span>':''}</button>`:''}${share('btn lg ghost')}</div>`
+    : `<div class="pactions">${starBtn(id,'lg')}${share('btn lg ghost')}</div>`;
   return `<main><div class="wrap page">
     ${isMe?'':`<button class="back" data-act="back">${I.left}Back</button>`}
     <section class="phead" style="--sc:${SCHOOLS[p.schools[0].school].color}"><div class="phead-band"><span class="band-label"><b>${flagOf(schoolCountry(p.schools[0].school))}${esc(SCHOOLS[p.schools[0].school].full)}</b><span>${esc(p.schools[0].program)} · CLASS OF ${p.schools[0].year}</span></span><span class="band-mark">${esc(uni(p.schools[0].school))} ${yy(p.schools[0].year)}</span></div><div class="phead-body">
@@ -1944,20 +2059,20 @@ async function acctDelete(){
   const A=S.acct; if(val('s-del')!=='DELETE'){ fieldErr('s-del','Type DELETE in capital letters'); return; } fieldErr('s-del','');
   if(!LIVE){ A.del={bad:true,text:'Demo mode: accounts are deleted only in the live app.'}; render(); return; }
   A.busy='del'; A.del=null; render();
-  try{ await API.deleteAccount(); try{ localStorage.removeItem(STORE_KEY); }catch(_){ } location.reload(); }
+  try{ await API.deleteAccount(); try{ localStorage.removeItem(STORE_KEY); }catch(_){ } location.replace('/'); }
   catch(err){ A.busy=null; A.del={bad:true,text:'We couldn’t delete your account. '+liveErr(err)}; render(); }
 }
 
 function viewNetwork(){
   const openReports=(S.reports||[]).filter(r=>r.status==='open');
   const tabs = [['stars','Starred',S.stars.size],...(!LIVE||S.isAdmin?[['joinreqs','Admin: join requests',S.joinReqs.length],['reports','Admin: reports',openReports.length]]:[])];
-  if(!tabs.some(t=>t[0]===S.netTab)) S.netTab='stars';
+  const tab=tabs.some(t=>t[0]===S.netTab)?S.netTab:'stars';
   let body='';
-  if(S.netTab==='stars') body = starsBox();
-  if(S.netTab==='requests') body = S.incoming.size?`<div class="rlist">${[...S.incoming].map(id=>{const p=byId(id);return `<div class="req">${av(p,52)}<button class="who" data-act="profile" data-id="${id}"><b>${esc(p.name)}</b> ${badges(p)}<div class="muted" style="font-size:13.5px">${esc(p.role)} · ${esc(p.company)}</div></button>
+  if(tab==='stars') body = starsBox();
+  if(tab==='requests') body = S.incoming.size?`<div class="rlist">${[...S.incoming].map(id=>{const p=byId(id);return `<div class="req">${av(p,52)}<button class="who" data-act="profile" data-id="${id}"><b>${esc(p.name)}</b> ${badges(p)}<div class="muted" style="font-size:13.5px">${esc(p.role)} · ${esc(p.company)}</div></button>
       <button class="btn ghost sm" data-act="decline" data-id="${id}">Ignore</button><button class="btn primary sm" data-act="accept" data-id="${id}">${I.check}Accept intro</button>
       ${INCOMING_NOTES[id]?`<p class="note">“${esc(INCOMING_NOTES[id])}”</p>`:''}</div>`}).join('')}</div>`:`<div class="empty-rail">No pending requests. You’re all caught up.</div>`;
-  if(S.netTab==='reports'){
+  if(tab==='reports'){
     const rl=Object.fromEntries(REPORT_REASONS);
     body = `<div class="notice" style="margin:-6px 0 14px">${I.shield}<span><b>Admins only.</b> Reports are private. The reported member never sees them or who sent them. We don’t block people: reach out, warn, or decline/remove the profile if it’s fake.</span></div>`
       + ((S.reports||[]).length?`<div class="rlist">${S.reports.map(r=>{ const pid=UID.get(r.reported_id); return `<div class="jr rep ${r.status}">
@@ -1968,7 +2083,7 @@ function viewNetwork(){
         ${r.status==='open'?`<div class="jr-acts"><button class="btn sm primary" data-act="report-resolve" data-rid="${r.id}">${I.check}Mark resolved</button></div>`:''}
       </div>`; }).join('')}</div>`:`<div class="empty-rail">No reports. All good.</div>`);
   }
-  if(S.netTab==='joinreqs'){
+  if(tab==='joinreqs'){
     body = `<div class="notice" style="margin:-6px 0 14px">${I.shield}<span><b>Admins only.</b> Every new member is approved here by hand. Approve someone only if you’re confident they’re Israeli and studied where they say. Approving sends them their official welcome email. ${LIVE?'Each new request also arrives in your inbox.':'In the live app, each new request also arrives in the admin’s inbox with an Approve link.'}</span></div>`
       + (S.joinReqs.length?`<div class="rlist">${S.joinReqs.map(r=>{ const k=r.knows!=null?byId(r.knows):null; return `<div class="jr">
         <div class="jr-top">${av(r,52)}<span class="who"><b>${esc(r.name)}</b> ${badges(r,'md')}<div class="muted" style="font-size:13.5px">${esc(r.role)} · ${esc(r.company)} · asked ${esc(r.asked)}</div></span></div>
@@ -1982,12 +2097,12 @@ function viewNetwork(){
         <div class="jr-acts"><button class="btn sm primary pill" data-act="jr-approve" data-id="${r.id}">${I.check}Approve</button><button class="btn sm danger" data-act="jr-decline" data-id="${r.id}">Decline</button><span class="sp" style="flex:1"></span>${r.live&&r.url?`<a class="link" style="font-size:13px;font-weight:500" href="${esc(/^https?:/.test(r.url)?r.url:'https://'+r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`:`<span class="link" style="font-size:13px;font-weight:500">${esc(r.url)}</span>`}</div>
       </div>`; }).join('')}</div>`:`<div class="empty-rail">No one is waiting. You’re all caught up.</div>`);
   }
-  if(S.netTab==='sent') body = S.pending.size?`<div class="rlist">${[...S.pending].map(id=>{const p=byId(id);return `<div class="req">${av(p,52)}<button class="who" data-act="profile" data-id="${id}"><b>${esc(p.name)}</b> ${badges(p)}<div class="muted" style="font-size:13.5px">${esc(p.role)} · ${esc(p.company)}</div></button>
+  if(tab==='sent') body = S.pending.size?`<div class="rlist">${[...S.pending].map(id=>{const p=byId(id);return `<div class="req">${av(p,52)}<button class="who" data-act="profile" data-id="${id}"><b>${esc(p.name)}</b> ${badges(p)}<div class="muted" style="font-size:13.5px">${esc(p.role)} · ${esc(p.company)}</div></button>
       <span class="btn sm is-pending">${I.clock}Waiting for ${esc(p.first)}</span>${LIVE?'':`<button class="btn ghost sm" data-act="preview-email" data-id="${id}">${I.mail}See email</button>`}<button class="btn ghost sm" data-act="withdraw" data-id="${id}">Withdraw</button></div>`}).join('')}</div>`:`<div class="empty-rail">No requests waiting. Find someone on <button class="link" data-act="nav" data-view="home">Discover</button>.</div>`;
   return `<main><div class="wrap page">
     <div class="page-h-row"><h1 class="page-h1">My Network</h1><button class="btn primary" data-act="invite">${I.plus}Invite classmates</button></div>
     <div class="stats"><div class="stat"><b>${S.stars.size}</b><span>Starred</span></div>${!LIVE||S.isAdmin?`<div class="stat"><b>${S.joinReqs.length}</b><span>Join requests</span></div>`:''}</div>
-    <div class="tabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" class="${S.netTab===k?'on':''}" data-act="net-tab" data-tab="${k}">${l}${n?`<span class="badge" style="${k==='requests'?'':'background:var(--faint)'}">${n}</span>`:''}</button>`).join('')}</div>
+    <div class="tabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" class="${tab===k?'on':''}" data-act="net-tab" data-tab="${k}">${l}${n?`<span class="badge" style="${k==='requests'?'':'background:var(--faint)'}">${n}</span>`:''}</button>`).join('')}</div>
     ${body}
   </div></main>`;
 }
@@ -2047,6 +2162,23 @@ function linkify(text){
 }
 /* Post date: day, month and year, no time ("24 Nov 2026"). */
 const postDate = ts => new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function postCard(p){ const a=byId(p.author), mine=p.author===ME, going=S.feed.interested.has(p.id);
+    // Contact goes through an intro request; WhatsApp/email appear once the author has accepted.
+    const acts = mine ? `<button class="btn sm ghost pill" data-act="feed-del" data-post="${p.id}">Delete</button>`
+      : (p.type==='event' ? `<button class="btn sm ${going?'is-connected':'ghost'} pill" data-act="feed-interest" data-post="${p.id}" aria-pressed="${going}">${going?I.check+'Interested':I.plus+'I’m interested'}</button>` : '')+connectBtn(a.id,'sm pill');
+    return `<article class="post t-${p.type}">
+      <div class="post-h"><button class="post-av" data-act="${mine?'nav':'profile'}" ${mine?'data-view="me"':`data-id="${a.id}"`} aria-label="Open ${esc(a.name)}’s profile">${av(a,44)}</button><button class="who" data-act="${mine?'nav':'profile'}" ${mine?'data-view="me"':`data-id="${a.id}"`}><b>${esc(a.name)}</b>${mine?' <span class="muted" style="font-size:13px">(you)</span>':''}<small>${esc(a.title||a.role)} · ${esc(a.company)}</small></button>
+        <span class="pmeta"><span class="ptag"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:currentColor"></span>${FEED_LABEL[p.type]}</span>${p.ts?`<a class="pdate" href="${routeOf('post',{post:p.id})}" data-act="post-open" data-post="${esc(p.id)}"><time datetime="${new Date(p.ts).toISOString().slice(0,10)}">${postDate(p.ts)}</time></a>`:''}</span></div>
+      <p class="post-b">${linkify(p.text)}</p>${p.photo?`<img class="post-img" src="${p.photo}" alt="Photo shared by ${esc(a.first)}" loading="lazy">`:''}
+      <div class="post-f">${acts}<button class="btn sm ghost pill" data-act="share" data-path="${esc(routeOf('post',{post:p.id}))}">${I.share}Share</button></div></article>`;
+}
+/* One post on its own page (/feed/post/<id>), for sharing. */
+function viewPost(){
+  return `<main><div class="wrap page feed">
+    <button class="back" data-act="back">${I.left}Back</button>
+    <div class="rlist">${postCard(findPost(S.params.post))}</div>
+  </div></main>`;
+}
 function viewFeed(){
   const F=S.feed, D=S.feedDraft, f=S.feedFilter;
   // School filter: every school that has members, A–Z.
@@ -2067,19 +2199,10 @@ function viewFeed(){
   const schoolSel=`<label class="feed-school">${I.cap}<select id="feed-school" aria-label="Filter posts by school"><option value="">All schools</option>${schoolsAZ(memberSchools).map(k=>`<option value="${esc(k)}" ${k===sch?'selected':''}>${esc(schoolLabel(k))}</option>`).join('')}</select></label>`;
   const filters=`<div class="feed-filters" role="group" aria-label="Show posts">${schoolSel}${[['all','All posts',pool.length],['job','Looking for a job',counts.job],['hiring','Hiring',counts.hiring],['event','Events',counts.event]]
     .map(([k,l,n])=>`<button class="chip ${f===k?'on':''}" style="${f===k?'border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)':''}" data-act="feed-filter" data-filter="${k}" aria-pressed="${f===k}">${l}<span class="n">${n}</span></button>`).join('')}</div>`;
-  const post=p=>{ const a=byId(p.author), mine=p.author===ME, going=F.interested.has(p.id);
-    // Contact goes through an intro request; WhatsApp/email appear once the author has accepted.
-    const acts = mine ? `<button class="btn sm ghost pill" data-act="feed-del" data-post="${p.id}">Delete</button>`
-      : (p.type==='event' ? `<button class="btn sm ${going?'is-connected':'ghost'} pill" data-act="feed-interest" data-post="${p.id}" aria-pressed="${going}">${going?I.check+'Interested':I.plus+'I’m interested'}</button>` : '')+connectBtn(a.id,'sm pill');
-    return `<article class="post t-${p.type}">
-      <div class="post-h"><button class="post-av" data-act="${mine?'nav':'profile'}" ${mine?'data-view="me"':`data-id="${a.id}"`} aria-label="Open ${esc(a.name)}’s profile">${av(a,44)}</button><button class="who" data-act="${mine?'nav':'profile'}" ${mine?'data-view="me"':`data-id="${a.id}"`}><b>${esc(a.name)}</b>${mine?' <span class="muted" style="font-size:13px">(you)</span>':''}<small>${esc(a.title||a.role)} · ${esc(a.company)}</small></button>
-        <span class="pmeta"><span class="ptag"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:currentColor"></span>${FEED_LABEL[p.type]}</span>${p.ts?`<time class="pdate" datetime="${new Date(p.ts).toISOString().slice(0,10)}">${postDate(p.ts)}</time>`:''}</span></div>
-      <p class="post-b">${linkify(p.text)}</p>${p.photo?`<img class="post-img" src="${p.photo}" alt="Photo shared by ${esc(a.first)}" loading="lazy">`:''}
-      <div class="post-f">${acts}</div></article>`; };
   return `<main><div class="wrap page feed">
     <h1 class="page-h1">Feed</h1><p class="muted" style="margin:0;font-size:15px">Who’s looking, who’s hiring, and what’s happening in the network.</p>
     ${compose}${filters}
-    <div class="rlist">${shown.length?shown.map(post).join(''):`<div class="empty-rail">${sch?`No ${f==='all'?'posts':f==='event'?'events':f==='job'?'job seekers':'hiring posts'} from ${esc(schoolLabel(sch))} members yet.`:f==='all'?'No posts yet. Be the first to post one.':`No ${f==='event'?'events':f==='job'?'job seekers':'hiring posts'} yet. Be the first to post one.`}</div>`}</div>
+    <div class="rlist">${shown.length?shown.map(postCard).join(''):`<div class="empty-rail">${sch?`No ${f==='all'?'posts':f==='event'?'events':f==='job'?'job seekers':'hiring posts'} from ${esc(schoolLabel(sch))} members yet.`:f==='all'?'No posts yet. Be the first to post one.':`No ${f==='event'?'events':f==='job'?'job seekers':'hiring posts'} yet. Be the first to post one.`}</div>`}</div>
   </div></main>`;
 }
 function feedPost(){
@@ -2115,9 +2238,12 @@ function render(){
   let v='';
   if(S.view==='home') v=viewHome();
   else if(S.view==='results') v=viewResults();
-  else if(S.view==='profile') v=viewProfile(S.params.id);
-  else if(S.view==='list') v=viewList();
-  else if(S.view==='company') v=viewCompany();
+  else if(S.view==='profile'){ const id=S.params.pid!=null?idOfPid(S.params.pid):S.params.id;
+    v = id!=null&&byId(id) ? viewProfile(id) : S.loaded ? notFound() : viewLoading(); }
+  else if(S.view==='list'){ let x=null; try{ x=viewList(); }catch(_){ } v = x || (S.loaded ? notFound() : viewLoading()); }
+  else if(S.view==='company'){ if(!S.params.co&&S.params.slug) S.params.co=resolveCo(S.params.slug);
+    v = S.params.co ? viewCompany() : S.loaded ? notFound() : viewLoading(); }
+  else if(S.view==='post') v = findPost(S.params.post) ? viewPost() : S.loaded ? notFound() : viewLoading();
   else if(S.view==='network') v=viewNetwork();
   else if(S.view==='feed') v=viewFeed();
   else if(S.view==='me') v=viewProfile(ME);
@@ -2128,6 +2254,8 @@ function render(){
   if(gate) v=gate;
   document.getElementById('app').innerHTML = (gate||S.view==='review'?plainBar():topbar())+v;
   document.querySelectorAll('[data-search]').forEach(bindSearch);
+  if(!S.booting) writeUrl(routeOf(),false);   // filters, sort and tabs change the address without adding a Back step
+  const t=gate?'':pageTitle(); document.title = t ? `${t} · Ba-mba` : 'Ba-mba · The Israeli MBA network';
 }
 function refreshConn(id){
   document.querySelectorAll(`[data-conn="${id}"]`).forEach(el=>{el.outerHTML=connectBtn(id,el.dataset.size)});
@@ -2204,7 +2332,7 @@ function bindSearch(box){
 function openGuide(){
   document.getElementById('modal-root').innerHTML=`<div class="scrim" data-act="scrim"><div class="modal guide" role="dialog" aria-modal="true" aria-label="How to save your LinkedIn profile as a PDF">
     <div class="guide-h"><h3>Save your LinkedIn profile as a PDF</h3><button class="ibtn" data-act="close" aria-label="Close">${I.x}</button></div>
-    <img src="assets/linkedin-pdf-guide.jpg?v=2" alt="A LinkedIn profile with three numbered markers: 1 on the profile photo, 2 on the Resources button under the name, 3 on Save to PDF in the menu that opens.">
+    <img src="/assets/linkedin-pdf-guide.jpg?v=2" alt="A LinkedIn profile with three numbered markers: 1 on the profile photo, 2 on the Resources button under the name, 3 on Save to PDF in the menu that opens.">
     <ol class="guide-steps"><li><b>Open your profile.</b> On LinkedIn, click <b>Me</b> in the top bar, then <b>View profile</b>.</li><li><b>Click “Resources”.</b> It’s the last button under your name and headline.</li><li><b>Choose “Save to PDF”.</b> The file goes to your Downloads folder. Then come back and upload it.</li></ol>
     <p class="muted" style="margin:6px 0 0;font-size:13px">Works on a computer. On a phone, open LinkedIn in the browser and switch to the desktop site.</p>
     <div class="row"><button class="btn primary pill" data-act="close">Got it</button></div></div></div>`;
@@ -2744,14 +2872,14 @@ const API={
      logged in until they log out or change their password (which logs out their other devices). */
   async signIn(email,password){ const c=await sb(); const {error}=await c.auth.signInWithPassword({email,password}); if(error) throw apiErr(error); },
   /* Creates the login and emails a 6-digit code to confirm the address. Returns true if no confirmation was needed. */
-  async signUp(email,password){ const c=await sb(); const {data,error}=await c.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  async signUp(email,password){ const c=await sb(); const {data,error}=await c.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/'}});
     if(error) throw apiErr(error);
     if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length) throw apiErr({message:'already-registered'});
     return !!data.session; },
   async confirmSignup(email,code){ const c=await sb(); const {error}=await c.auth.verifyOtp({email,token:code,type:'signup'}); if(error) throw apiErr(error); },
   async resendSignup(email){ const c=await sb(); const {error}=await c.auth.resend({type:'signup',email}); if(error) throw apiErr(error); },
   /* Forgot password: email a code, then trade it (with the new password) for a login. */
-  async sendReset(email){ const c=await sb(); const {error}=await c.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error) throw apiErr(error); },
+  async sendReset(email){ const c=await sb(); const {error}=await c.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'}); if(error) throw apiErr(error); },
   async confirmReset(email,code){ const c=await sb(); const {error}=await c.auth.verifyOtp({email,token:code,type:'recovery'}); if(error) throw apiErr(error); },
   /* New password for the logged-in member; their other devices are logged out, this one stays in. */
   async setPassword(password){ const c=await sb(); const {error}=await c.auth.updateUser({password}); if(error) throw apiErr(error);
@@ -2762,7 +2890,7 @@ const API={
     for(const b of ['avatars','post-photos']){ const {data}=await c.storage.from(b).list(session.user.id,{limit:1000}); if(data&&data.length) await c.storage.from(b).remove(data.map(f=>`${session.user.id}/${f.name}`)); }
     await rpc('delete_my_account'); await c.auth.signOut({scope:'local'}).catch(()=>{}); },
   /* Leaves the page; LinkedIn sends the member back here and sb() finishes the login on load. */
-  async linkedIn(kind){ const c=await sb(); const {error}=await c.auth.signInWithOAuth({provider:'linkedin_oidc',options:{redirectTo:location.origin+location.pathname+(kind?'?li='+kind:'')}}); if(error) throw apiErr(error); },
+  async linkedIn(kind){ const c=await sb(); const {error}=await c.auth.signInWithOAuth({provider:'linkedin_oidc',options:{redirectTo:location.origin+'/'+(kind?'?li='+kind:'')}}); if(error) throw apiErr(error); },
   async sessionEmail(){ const c=await sb(); const {data}=await c.auth.getSession(); return data.session?.user?.email||null; },
   async sessionUser(){ const c=await sb(); const {data}=await c.auth.getSession(); return data.session?.user||null; },
   async exchangeCode(code){ const c=await sb(); const {data,error}=await c.auth.exchangeCodeForSession(code); if(error) throw apiErr(error); return data.session?.user||null; },
@@ -2897,13 +3025,13 @@ function openRegEmail(first,email,note){
     <div class="mail-body">${esc(m.body)}</div>
     <div class="row"><button class="btn primary" data-act="close">Done</button></div>`);
 }
-function joinStart(mode){
+function joinStart(mode,push=true){
   const m=me();
   S.join={mode, step: mode==='sync'?'connecting':'login', login:{}, pdf:'none', pdfErr:'', found:null,
     draft: mode==='sync'
       ? {first:m.first,last:m.last,role:m.role,email:m.email,location:m.location,industry:m.industry,phone:m.phone,shareEmail:m.shareEmail!==false,pref:m.pref,about:m.about,photo:m.photo||null,schools:m.schools.map(x=>({...x})),career:m.career.map(c=>({...c,src:'you'})),src:{}}
       : {first:'',last:'',role:'',email:'',location:'Boston',industry:Object.keys(INDUSTRIES)[0],phone:'',pref:'whatsapp',about:'',schools:[],career:[],src:{}}};
-  go('join');
+  go('join',{},push);
   if(mode==='sync') joinConnect();
 }
 function joinConnect(){
@@ -3350,7 +3478,7 @@ function applyProfile(p){
 }
 function loginApply(p){
   applyProfile(p); if(S.isAdmin){ loadJoinReqs(); loadReports(); }
-  S.firstRun=false; S.join=null; go('home',{},false);
+  S.firstRun=false; S.join=null; goAfterLogin();
   toast(p.status==='approved'?`Welcome back, ${esc(p.first)}`:'You’re logged in. Your request is still waiting for an admin.');
   liveLoad();
 }
@@ -3368,7 +3496,7 @@ async function checkApproval(){
 }
 function liveLoggedOut(){
   try{ localStorage.removeItem(STORE_KEY); }catch(_){ }
-  S.firstRun=true; joinStart('join'); render();
+  rememberRoute(parseRoute()); S.firstRun=true; joinStart('join',false); render();
 }
 
 /* ---------- live data ----------
@@ -3423,7 +3551,7 @@ async function liveLoad(){
   }
   S.feed.posts=(posts||[]).map(x=>({id:x.id,author:UID.get(x.author_id),type:x.type,text:x.body,ts:Date.parse(x.created_at),photoPath:x.photo_path})).filter(x=>x.author!=null);
   S.feed.interested=new Set((interest||[]).map(x=>x.post_id));
-  render(); livePhotos();
+  S.loaded=true; render(); livePhotos();
 }
 /* Photos are private: fetch links that work for 12 hours, then show them. */
 async function livePhotos(){
@@ -3516,6 +3644,8 @@ document.addEventListener('click',e=>{
     case 'mail-app': e.preventDefault(); if(PHONE_OS==='ios') openMailApp(t.getAttribute('href'),t.dataset.web); else location.href=t.getAttribute('href'); break;
     case 'nav': S.browse=null; go(t.dataset.view); break;
     case 'back': back(); break;
+    case 'share': shareLink(t.dataset.path); break;
+    case 'post-open': if(e.metaKey||e.ctrlKey||e.shiftKey) break; e.preventDefault(); go('post',{post:t.dataset.post}); break;
     case 'profile': go('profile',{id}); break;
     case 'search': doSearch(t.dataset.q); break;
     case 'search-submit': break;
@@ -3556,7 +3686,7 @@ document.addEventListener('click',e=>{
     case 'toast': toast(esc(t.dataset.msg)); break;
     case 'edit': openEdit(t.dataset.kind,t.dataset.idx); break;
     case 'join-start': joinStart(t.dataset.mode); break;
-    case 'join-exit': S.join=null; go(S.stack.length?S.stack[S.stack.length-1].view:'home',S.stack.length?S.stack[S.stack.length-1].params:{}); break;
+    case 'join-exit': S.join=null; back(); break;
     case 'join-connect': joinConnect(); break;
     case 'join-pdf-again': S.join.pdf='none'; S.join.found=null; S.join.pdfEmail=''; render(); break;
     case 'login-submit': loginSubmit(); break;
@@ -3619,8 +3749,8 @@ document.addEventListener('click',e=>{
     case 'review-switch': S.review.do=S.review.do==='approve'?'decline':'approve'; S.review.err=''; render(); break;
     case 'acct-delete': acctDelete(); break;
     case 'acct-out-all': if(!LIVE){ S.acct.out={bad:true,text:'Demo mode: there are no other devices.'}; render(); break; }
-      API.signOutEverywhere().catch(()=>{}).finally(()=>{ try{ localStorage.removeItem(STORE_KEY); }catch(_){ } location.reload(); }); break;
-    case 'reset-me': (LIVE?API.signOut():Promise.resolve()).catch(()=>{}).finally(()=>{ try{localStorage.removeItem(STORE_KEY)}catch(_){ } location.reload(); }); break;
+      API.signOutEverywhere().catch(()=>{}).finally(()=>{ try{ localStorage.removeItem(STORE_KEY); }catch(_){ } location.replace('/'); }); break;
+    case 'reset-me': (LIVE?API.signOut():Promise.resolve()).catch(()=>{}).finally(()=>{ try{localStorage.removeItem(STORE_KEY)}catch(_){ } location.replace('/'); }); break;
   }
 });
 document.addEventListener('input',e=>{ if(e.target.id==='star-q'){ S.starQ=e.target.value; document.getElementById('star-list').innerHTML=starRows(); return; } const c=e.target.dataset.count; if(c){ const max=e.target.maxLength; document.getElementById(c).textContent=`${e.target.value.length}/${max.toLocaleString()}`; } });
@@ -3637,8 +3767,16 @@ document.addEventListener('change',e=>{
   if(e.target.dataset.sort!==undefined){ S.sort=e.target.value; render(); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='l-email'||e.target.id==='l-pass')){ e.preventDefault(); loginSubmit(); } if(e.key==='Enter'&&e.target.id==='l-code'){ e.preventDefault(); loginConfirm(); } if(e.key==='Enter'&&e.target.id==='f-email'){ e.preventDefault(); forgotSend(); } if(e.key==='Enter'&&e.target.id==='f-pass2'){ e.preventDefault(); forgotConfirm(); } if(e.key==='Enter'&&e.target.id==='j-code'){ e.preventDefault(); joinVerifyCode(); } if((e.key==='Enter'||e.key===',')&&e.target.id==='e-topic'){ e.preventDefault(); const v=e.target.value, err=addTopic(v); drawTopics(err); if(err) document.getElementById('e-topic').value=v; } if(e.key==='Escape'){ closeModal(); S.draftAll=null; if(S.pill){ S.pill=null; render(); } } });
-if(LIVE){ liveReset(); S.joinReqs=[]; }
-if(!reviewFromUrl()&&!handleLinkedInReturn()){ if(!loadMe()){ S.firstRun=true; joinStart('join'); } else checkApproval(); }
+if(LIVE){ liveReset(); S.joinReqs=[]; } else S.loaded=true;
+try{ history.scrollRestoration='manual'; }catch(_){ }
+/* Start on the page in the address. Logged out: the login page first, then that page. */
+S.booting=true;
+const START=parseRoute();
+if(!reviewFromUrl()&&!handleLinkedInReturn()){
+  if(!loadMe()){ rememberRoute(START); S.firstRun=true; joinStart('join'); }
+  else { applyRoute(START||{view:'home'}); if(!START) setTimeout(()=>toast('Page not found')); checkApproval(); }
+}
+S.booting=false;
 render();
 </script>
 
