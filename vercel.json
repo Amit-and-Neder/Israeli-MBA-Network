@@ -34,7 +34,7 @@
   "rewrites": [
     {
       "source": "/((?!api/|privacy|terms)[^.]*)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ]
 }
