@@ -30,5 +30,11 @@
       ]
     }
   ],
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/((?!api/|privacy|terms)[^.]*)",
+      "destination": "/"
+    }
+  ]
 }
