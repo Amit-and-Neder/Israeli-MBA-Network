@@ -74,6 +74,14 @@ svg{display:block}
 /* Height of the phone tab bar (0 when it isn't shown). Pages, the toast and the filter panel keep clear of it. */
 :root{--bottom-nav-h:0px}
 .badge.alert{background:#D92D20}
+.understood{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px;font-size:13px}
+.understood .u-lab{color:var(--muted);margin-right:2px}
+.uchip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-text);font-weight:600;font-size:13px;border:1px solid transparent}
+.uchip span{font-size:15px;line-height:1;opacity:.7}
+button.uchip:hover span{opacity:1}
+.uchip.miss{background:transparent;color:var(--faint);border-color:var(--line);font-weight:500;cursor:help}
+.didyou{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.didyou b{color:var(--ink)}
 
 /* avatar */
 .av{display:inline-block;flex:none;border-radius:50%;overflow:hidden;background:var(--surface-2)}
@@ -1066,6 +1074,7 @@ const markSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 /* ---------- reference data ---------- */
 const NOW_YEAR = 2026;
 /* Closed list: the top 40 US business schools and the top 20 in Europe. Members can only pick from these; pickers show them A–Z. */
+/* SEARCH-DATA:START (schools, industries, roles, places; tests/search.test.js loads this block) */
 const SCHOOLS = {
   'Harvard Business School':{region:'US',m7:true,color:'#6B1F3A',full:'Harvard Business School',tag:'HBS',domain:'alumni.hbs.edu',aliases:['harvard business school','hbs','harvard']},
   'Stanford GSB':{region:'US',m7:true,color:'#1F6A57',full:'Stanford Graduate School of Business',tag:'GSB',domain:'alumni.gsb.stanford.edu',aliases:['stanford gsb','stanford','gsb']},
@@ -1172,6 +1181,217 @@ const LOCATIONS = {
 };
 const STATUS = {'Student':['current students','students','student'],'Alum':['alumni','alums','alum','graduates']};
 const COMPANY_ALIASES = {'McKinsey & Company':['mckinsey'],'Bain & Company':['bain'],'Teva Pharmaceuticals':['teva'],'Elbit Systems':['elbit'],'J.P. Morgan':['jp morgan','jpmorgan','j.p. morgan'],'Flare Capital Partners':['flare capital','flare'],'Flatiron Health':['flatiron'],'Insight Partners':['insight partners'],'Goldman Sachs':['goldman'],'Monday.com':['monday'],'Sheba Medical Center':['sheba'],'Oscar Health':['oscar'],'Form Energy':['form energy'],'Bank Hapoalim':['hapoalim'],'Bank Leumi':['leumi']};
+/* SEARCH-DATA:END */
+/* SEARCH-ENGINE:START
+   Natural-language search. Pure functions only (no page state), so tests/search.test.js can load this block on its own.
+     buildEntities(src)        -> alias tables from the fixed lists + the members' own companies and schools
+     parseQuery(q, E, opts)    -> {include, exclude, yearRange, refer, unknown, corrections, items}
+     matchFacets(person, f)    -> does this member fit the parsed query (f = parseQuery result or facetsOf(items))
+   Words we don't recognise are returned in `unknown`, never dropped. */
+/* Hebrew names for common companies, schools, cities, industries and roles. A leading ו/ה/ב/ל/מ/ש/כ is allowed ("בתל אביב"). */
+const HE_ALIASES = {
+  company:{'Google':['גוגל'],'McKinsey & Company':['מקינזי','מקנזי','מקינזי אנד קומפני'],'Wiz':['וויז','ויז'],'Monday.com':['מאנדיי','מנדיי','מאנדי'],
+    'Microsoft':['מיקרוסופט'],'Amazon':['אמזון'],'Meta':['מטא','פייסבוק'],'Apple':['אפל'],'NVIDIA':['אנבידיה','נבידיה'],'Bain & Company':['ביין','בין אנד קומפני'],
+    'Goldman Sachs':['גולדמן','גולדמן זאקס'],'Teva Pharmaceuticals':['טבע'],'Elbit Systems':['אלביט'],'BCG':['בי סי ג׳י','בוסטון קונסלטינג']},
+  school:{'Harvard Business School':['הארוורד','הרווארד','הרוורד'],'Wharton':['וורטון','וארטון'],'MIT Sloan':['סלואן','אם איי טי','אמ איי טי'],'Stanford GSB':['סטנפורד'],
+    'Columbia Business School':['קולומביה'],'Kellogg':['קלוג'],'Chicago Booth':['בות׳','שיקגו'],'INSEAD':['אינסאד'],'London Business School':['לונדון ביזנס סקול'],
+    'Berkeley Haas':['ברקלי'],'Yale SOM':['ייל'],'NYU Stern':['סטרן'],'Tuck':['טאק'],'Duke Fuqua':['דיוק']},
+  location:{'Boston':['בוסטון'],'New York':['ניו יורק','ניו-יורק','ניויורק'],'Tel Aviv':['תל אביב','תל-אביב','ת"א','ישראל'],'SF Bay Area':['סן פרנסיסקו','עמק הסיליקון'],
+    'London':['לונדון'],'Seattle':['סיאטל'],'Paris':['פריז']},
+  industry:{'Fintech':['פינטק'],'Technology':['הייטק','היי טק','טכנולוגיה','טק'],'Consulting':['ייעוץ','יעוץ','ייעוץ אסטרטגי'],'Healthcare':['בריאות','רפואה','ביוטק','מדטק'],
+    'Climate Tech':['קליימט','אקלים','קלינטק','אנרגיה'],'Venture Capital':['הון סיכון','קרנות הון סיכון','קרן הון סיכון'],'Finance':['פיננסים','בנקאות','פיננסים ובנקאות']},
+  role:{'Founder':['מייסדים','מייסד','מייסדת','מייסדות','יזמים','יזם','יזמית','יזמיות','מנכ"לים','מנכ"ל'],'Investor':['משקיעים','משקיע','משקיעה'],
+    'Product':['מנהלי מוצר','מנהל מוצר','מנהלת מוצר','מנהלות מוצר','פרודקט'],'Consulting':['יועצים','יועץ','יועצת'],'Engineering':['מהנדסים','מהנדס','מהנדסת']},
+  status:{'Student':['סטודנטים','סטודנט','סטודנטית','סטודנטיות'],'Alum':['בוגרים','בוגר','בוגרת','בוגרות']},
+};
+const ORDER = ['school','company','location','industry','role','status'];
+const FACET_KEYS = ['school','company','curCompany','prevCompany','location','industry','role','status','year'];
+const STOP = new Set(('people person persons from at in who worked working works work the and of with a an for to based all show me find someone somebody anyone israelis israeli mba mbas '
+  +'live living near area that are is on or my class classes grads grad i im looking look want need get connect help introduce intro intros any some those these them they '
+  +'raised raise backed funded by can could would like you their his her').split(' '));
+const HE_STOP = new Set('של עם אנשים אנשי אנשות שעובדים שעובד שעובדת שעובדות עובדים עובד עובדת שלמדו שלמד שלמדה למדו את על כל מי ישראלים ישראלי ישראליות או גם אני לי רוצה מחפש מחפשת מכיר מכירים מישהו מישהי שהם שהיו שהוא שהיא אצל ב ו ה מ ל ש כ'.split(' '));
+const HE_PREFIX = 'ובלמשכה';
+const W = 'a-z0-9\\u0590-\\u05ff';                         // letters that make up a word (Latin, digits, Hebrew)
+const isHe = s => /[֐-׿]/.test(s);
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* Lowercase, curly quotes and dashes made plain, accents (and Hebrew vowel marks) removed. */
+const norm = s => String(s||'').normalize('NFKD').replace(/[̀-֑ͯ-ׇ]/g,'').toLowerCase()
+  .replace(/[‘’׳`´]/g,"'").replace(/[“”״]/g,'"').replace(/[‐-―]/g,'-');
+/* Damerau-Levenshtein (optimal string alignment) with an early exit above `max`. */
+function editDistance(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  let prev2=null, prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i]; let best=i;
+    for(let j=1;j<=b.length;j++){
+      let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(prev2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,prev2[j-2]+1);
+      cur.push(v); if(v<best) best=v;
+    }
+    if(best>max) return max+1;
+    prev2=prev; prev=cur;
+  }
+  return prev[b.length];
+}
+/* src: {schools, industries, roles, locations, status, companyAliases, he, people:[{curCompany, prev[], career[], schools[], words[]}]} */
+function buildEntities(src){
+  const seen=new Set(), list=[];
+  const add=(alias,type,val)=>{ alias=norm(alias).trim(); if(alias.length<2||STOP.has(alias)) return; const k=type+'\u0000'+alias; if(seen.has(k)) return; seen.add(k); list.push({alias,type,val,he:isHe(alias)}); };
+  Object.entries(src.schools||{}).forEach(([k,v])=>{ add(k,'school',k); (v.aliases||[]).forEach(a=>add(a,'school',k)); });
+  const people=src.people||[];
+  const companies=new Set([...Object.keys(src.companyAliases||{}),...people.flatMap(p=>[p.curCompany,...(p.prev||[]),...(p.career||[]).map(c=>c.company)])].filter(c=>c&&!/^idf\b/i.test(c)));
+  people.forEach(p=>(p.schools||[]).forEach(s=>{ if(s.school&&!(src.schools||{})[s.school]) add(s.school,'school',s.school); }));
+  const coByLower=new Map([...companies].map(c=>[norm(c),c]));
+  companies.forEach(c=>{ add(c,'company',c); (src.companyAliases[c]||[]).forEach(a=>add(a,'company',c)); });
+  [['industry',src.industries],['role',src.roles],['location',src.locations],['status',src.status]].forEach(([t,tab])=>Object.entries(tab||{}).forEach(([k,v])=>{ add(k,t,k); v.forEach(a=>add(a,t,k)); }));
+  Object.entries(src.he||{}).forEach(([t,tab])=>Object.entries(tab).forEach(([val,al])=>{ const v=t==='company'?(coByLower.get(norm(val))||val):val; al.forEach(a=>add(a,t,v)); }));
+  list.sort((a,b)=>b.alias.length-a.alias.length||ORDER.indexOf(a.type)-ORDER.indexOf(b.type));
+  list.forEach(e=>{ e.re=new RegExp(`(^|[^${W}])(${e.he?`[${HE_PREFIX}]?`:''})(${reEsc(e.alias)})(?=$|[^${W}])`,'g'); });
+  const byType=Object.fromEntries(ORDER.map(t=>[t,list.filter(e=>e.type===t&&!e.he).map(e=>[e.alias,e.val])]));
+  // The words we write back for a value (chips, "try instead"): its own name if that's an alias, else its longest Latin alias.
+  const aliasOf={}, rank=e=>e.alias===norm(e.val)?0:e.he?2:1;
+  list.forEach(e=>{ const k=e.type+'|'+e.val, cur=aliasOf[k]; if(!cur||rank(e)<rank(cur)) aliasOf[k]=e; });
+  Object.keys(aliasOf).forEach(k=>{ aliasOf[k]=aliasOf[k].alias; });
+  const fuzzy=list.filter(e=>!e.he&&e.alias.length>=4&&/^[a-z0-9 .&'-]+$/.test(e.alias));
+  const words=new Set(people.flatMap(p=>p.words||[]));
+  return {list,byType,aliasOf,fuzzy,words};
+}
+const emptyFacets = () => Object.fromEntries(FACET_KEYS.map(k=>[k,[]]));
+/* items -> {include, exclude, yearRange, refer}. Each item: {type, val, neg, mode} | {type:'year', val} | {type:'range', from, to} | {type:'refer'} */
+function facetsOf(items){
+  const f={include:emptyFacets(),exclude:emptyFacets(),yearRange:null,refer:false};
+  for(const it of items){
+    if(it.type==='refer'){ f.refer=true; continue; }
+    if(it.type==='range'){ const r=f.yearRange||(f.yearRange={from:null,to:null}); if(it.from!=null) r.from=r.from==null?it.from:Math.max(r.from,it.from); if(it.to!=null) r.to=r.to==null?it.to:Math.min(r.to,it.to); continue; }
+    const key=it.type==='company'?(it.mode==='prev'?'prevCompany':it.mode==='cur'?'curCompany':'company'):it.type;
+    const tgt=(it.neg?f.exclude:f.include)[key]; if(!tgt.includes(it.val)) tgt.push(it.val);
+  }
+  return f;
+}
+function parseQuery(q,E,opts={}){
+  const nowYear=opts.nowYear||new Date().getFullYear();
+  let s=' '+norm(q)+' ';
+  const items=[], corrections=[];
+  const blank=(a,b)=>{ s=s.slice(0,a)+' '.repeat(b-a)+s.slice(b); };
+  // Run a regex over the text; each match the callback accepts is blanked out (same length, so positions stay put).
+  const take=(re,fn)=>{ const hits=[...s.matchAll(re)]; for(const m of hits){ const lead=(m[1]&&/^[^a-z0-9֐-׿]+$/.test(m[1]))?m[1].length:0, a=m.index+lead, b=m.index+m[0].length; if(fn(m,a)!==false) blank(a,b); } };
+  const Y=t=>{ t=String(t).replace(/^'/,''); return t.length===2?2000+(+t):+t; };
+  // ---- class years
+  take(/(^|[^a-z0-9])recent (?:grads|graduates|alumni|alums)(?=$|[^a-z0-9])/g,(m,a)=>{ items.push({type:'status',val:'Alum',pos:a},{type:'range',from:nowYear-3,to:nowYear,pos:a}); });
+  take(/(^|[^a-z0-9'])(?:class(?:es)? of\s+)?(?:between\s+)?(20\d{2}|'\d{2})\s*(?:-|to|and|through|till|until)\s*(20\d{2}|'?\d{2})(?=$|[^0-9])/g,(m,a)=>{ const from=Y(m[2]),to=Y(m[3]); if(to<from) return false; items.push({type:'range',from,to,pos:a}); });
+  take(/(^|[^a-z])(after|since|from|before|until|till|up to)\s+(?:class of\s+)?(20\d{2}|'\d{2})(?=$|[^0-9])/g,(m,a)=>{ const y=Y(m[3]), w=m[2];
+    items.push(w==='after'?{type:'range',from:y+1,to:null,pos:a}:w==='since'||w==='from'?{type:'range',from:y,to:null,pos:a}:w==='before'?{type:'range',from:null,to:y-1,pos:a}:{type:'range',from:null,to:y,pos:a}); });
+  take(/(^|[^a-z0-9])(?:class of\s*)?(20[0-4]\d)(?=$|[^0-9])/g,(m,a)=>{ items.push({type:'year',val:+m[2],pos:a}); });
+  take(/(^|[^a-z0-9])'(\d{2})(?=$|[^0-9])/g,(m,a)=>{ items.push({type:'year',val:2000+(+m[2]),pos:a}); });
+  // ---- referrals
+  take(/(^|[^a-z])(?:who can refer|can refer|could refer|referrals?|referrers?|refer)(?=$|[^a-z])/g,(m,a)=>{ items.push({type:'refer',pos:a}); });
+  // ---- names of schools, companies, places, industries, roles (longest first; Hebrew may carry one prefix letter)
+  const src=' '+norm(q)+' ';
+  for(const e of E.list){
+    if(!s.includes(e.alias)) continue;
+    e.re.lastIndex=0;
+    for(const m of [...s.matchAll(e.re)]){
+      const a=m.index+m[1].length, start=a+m[2].length, b=start+m[3].length;
+      const non=/(^|[^a-z])non-?\s?$/.test(src.slice(Math.max(0,start-5),start));
+      items.push({type:e.type,val:e.val,pos:start,non}); blank(a,b);
+    }
+  }
+  // ---- typos ("mckinsy" -> McKinsey): only for words that aren't someone's name or title
+  if(opts.fuzzy!==false){
+    const toks=[...s.matchAll(/[a-z][a-z0-9&.'-]*[a-z0-9]/g)].filter(m=>!STOP.has(m[0])&&!CUE_WORDS.has(m[0])&&!E.words.has(m[0]));
+    const tryFix=(text,a,b)=>{
+      if(text.length<4) return false;
+      let best=null;
+      for(const e of E.fuzzy){ const max=e.alias.length>=8?2:1; if(Math.abs(e.alias.length-text.length)>max) continue;
+        const d=editDistance(text,e.alias,max); if(d<=max&&d>0&&(!best||d<best.d)) best={e,d}; }
+      if(!best) return false;
+      items.push({type:best.e.type,val:best.e.val,pos:a}); corrections.push({from:text,to:best.e.val,type:best.e.type}); blank(a,b); return true;
+    };
+    for(let i=0;i<toks.length;i++){
+      const m=toks[i], n=toks[i+1];
+      if(n&&s.slice(m.index+m[0].length,n.index).trim()===''&&tryFix(m[0]+' '+n[0],m.index,n.index+n[0].length)){ i++; continue; }
+      tryFix(m[0],m.index,m.index+m[0].length);
+    }
+  }
+  // ---- cue words: negation, past/current job, clause breaks
+  const cues=[];
+  const cue=(re,kind)=>take(re,(m,a)=>{ cues.push({pos:a,kind}); });
+  cue(new RegExp(`(^|[^${W}])(?:but not|not|no|except(?: for)?|excluding|exclude|without|outside(?: of)?|nor|לא|ללא|בלי|חוץ|למעט)(?=$|[^${W}])`,'g'),'neg');
+  cue(new RegExp(`(^|[^${W}])(?:used to (?:work|be) at|used to work|formerly(?: at)?|former|previously(?: at)?|ex|past|לשעבר|בעבר|שעבדו|שעבד)(?=$|[^${W}])`,'g'),'prev');
+  cue(new RegExp(`(^|[^${W}])(?:currently(?: at| in)?|current|now(?: at| in)?|works at|working at|work at|is at|עכשיו|כיום|כרגע)(?=$|[^${W}])`,'g'),'cur');
+  cue(new RegExp(`(^|[^${W}])(?:and|but|who|while|whereas|then)(?=$|[^${W}])|[,;.!?()]`,'g'),'break');
+  // ---- walk left to right: "not" and "ex-/now" apply to what follows, up to a comma, "and", "but" or "who"
+  const events=[...items.filter(it=>it.pos!=null).map(it=>({pos:it.pos,it})),...cues].sort((x,y)=>x.pos-y.pos);
+  let neg=false, mode=null;
+  for(const ev of events){
+    if(ev.kind==='break'){ neg=false; mode=null; continue; }
+    if(ev.kind==='neg'){ neg=true; continue; }
+    if(ev.kind==='prev'||ev.kind==='cur'){ mode=ev.kind; continue; }
+    const it=ev.it; if(it.type==='year'||it.type==='range'||it.type==='refer') continue;
+    if(neg||it.non) it.neg=true;
+    if(it.type==='company'&&mode) it.mode=mode;
+  }
+  // ---- what's left: words we didn't understand (Hebrew included, never dropped)
+  const unknown=[];
+  for(const m of s.matchAll(/[a-z0-9֐-׿"'&-]+/g)){
+    const w=m[0].replace(/^['"-]+|['"-]+$/g,''); if(!w||STOP.has(w)||CUE_WORDS.has(w)) continue;
+    if(isHe(w)&&(HE_STOP.has(w)||(HE_PREFIX.includes(w[0])&&HE_STOP.has(w.slice(1))))) continue;
+    if(!unknown.includes(w)) unknown.push(w);
+  }
+  const clean=items.sort((x,y)=>(x.pos??0)-(y.pos??0)).map(({pos,non,...it})=>it);   // in the order they were typed
+  return {...facetsOf(clean),unknown,corrections,items:clean};
+}
+const CUE_WORDS = new Set('not no except excluding exclude without outside non nor but ex former formerly previously used past currently current now while whereas then'.split(' '));
+/* f: {include, exclude, yearRange, refer} */
+function matchFacets(p,f){
+  const I=f.include, X=f.exclude, schools=p.schools||[], prev=p.prev||[], cur=p.curCompany;
+  if(I.school.length&&!schools.some(s=>I.school.includes(s.school))) return false;
+  if(I.year.length||f.yearRange){ const r=f.yearRange;
+    const okY=y=>I.year.includes(y)||(r&&(r.from==null||y>=r.from)&&(r.to==null||y<=r.to));
+    if(!schools.some(s=>okY(s.year)&&(!I.school.length||I.school.includes(s.school)))) return false; }
+  const anyCo=[...I.company,...I.curCompany];
+  if(I.company.length&&!I.company.some(c=>cur===c||prev.includes(c))) return false;
+  if(I.curCompany.length&&!I.curCompany.includes(cur)) return false;
+  if(I.prevCompany.length&&!I.prevCompany.some(c=>prev.includes(c))) return false;
+  if(f.refer&&anyCo.length&&!anyCo.includes(cur)) return false;   // referrals only at the company they work at now
+  if(I.industry.length&&!I.industry.includes(p.industry)) return false;
+  if(I.role.length&&!I.role.includes(p.roleCat)&&!(I.role.includes('Investor')&&p.industry==='Venture Capital')) return false;
+  if(I.location.length&&!I.location.includes(p.location)) return false;
+  if(I.status.length&&!I.status.includes(p.status)) return false;
+  if(X.school.length&&schools.some(s=>X.school.includes(s.school))) return false;
+  if(X.year.length&&schools.some(s=>X.year.includes(s.year))) return false;
+  if(X.company.length&&X.company.some(c=>cur===c||prev.includes(c))) return false;
+  if(X.curCompany.length&&X.curCompany.includes(cur)) return false;
+  if(X.prevCompany.length&&X.prevCompany.some(c=>prev.includes(c))) return false;
+  if(X.industry.length&&X.industry.includes(p.industry)) return false;
+  if(X.role.length&&(X.role.includes(p.roleCat)||(X.role.includes('Investor')&&p.industry==='Venture Capital'))) return false;
+  if(X.location.length&&X.location.includes(p.location)) return false;
+  if(X.status.length&&X.status.includes(p.status)) return false;
+  return true;
+}
+/* The parsed query as groups (one chip each): same kind + not/ex-/now + values. */
+function queryGroups(items){
+  const groups=[], byKey={};
+  for(const it of items){
+    const key=it.type==='range'?'range':it.type+'|'+(it.neg?'n':'')+'|'+(it.mode||'');
+    if(it.type==='range'){ groups.push({key:'range'+groups.length,items:[it]}); continue; }
+    if(!byKey[key]){ byKey[key]={key,items:[]}; groups.push(byKey[key]); }
+    byKey[key].items.push(it);
+  }
+  return groups;
+}
+/* Groups back to a query the parser reads the same way (used for "remove this chip" and "try instead"). */
+function queryOf(groups,E,extra=[]){
+  const al=it=>E.aliasOf[it.type+'|'+it.val]||norm(it.val);
+  const part=g=>{ const it=g.items[0];
+    if(it.type==='refer') return 'can refer';
+    if(it.type==='range') return it.from!=null&&it.to!=null?`class of ${it.from}-${it.to}`:it.from!=null?`since ${it.from}`:`before ${it.to+1}`;
+    if(it.type==='year') return 'class of '+g.items.map(x=>x.val).join(' or ');
+    const pre=it.neg?'not ':'', co=it.type==='company'?(it.mode==='prev'?'ex-':it.mode==='cur'?'now at ':'at '):'';
+    return pre+g.items.map(x=>co+al(x)).join(' or '); };
+  return [...groups.map(part),...extra].join(', ');
+}
+/* SEARCH-ENGINE:END */
 
 /* id, name, role, company, location, industry, roleCat, status, schools, career (newest first), preferred contact, hair */
 const RAW = [
@@ -1371,61 +1591,53 @@ function avatarSVG(p){
 }
 const av = (p,size,cls='') => `<span class="av ${cls}" style="width:${size}px;height:${size}px" role="img" aria-label="${esc(p.name)}">${p.photo?`<img src="${p.photo}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`:avatarSVG(p)}</span>`;
 
-/* ---------- search engine ---------- */
-const ENT = {school:[],company:[],industry:[],role:[],location:[],status:[]};
-Object.entries(SCHOOLS).forEach(([k,v])=>v.aliases.forEach(a=>ENT.school.push([a,k])));
-const ALL_COMPANIES = [...new Set(P.flatMap(p=>[p.curCompany,...p.prev]).filter(Boolean))];
-ALL_COMPANIES.forEach(c=>{ENT.company.push([c.toLowerCase(),c]); (COMPANY_ALIASES[c]||[]).forEach(a=>ENT.company.push([a,c]))});
-Object.entries(INDUSTRIES).forEach(([k,v])=>v.forEach(a=>ENT.industry.push([a,k])));
-Object.entries(ROLES).forEach(([k,v])=>v.forEach(a=>ENT.role.push([a,k])));
-Object.entries(LOCATIONS).forEach(([k,v])=>v.forEach(a=>ENT.location.push([a,k])));
-Object.entries(STATUS).forEach(([k,v])=>v.forEach(a=>ENT.status.push([a,k])));
-Object.values(ENT).forEach(l=>l.sort((a,b)=>b[0].length-a[0].length));
-const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const STOP = new Set('people person from at in who worked working works work the and of with a an for to ex former formerly currently based all show me find someone israelis israeli mba mbas grads live living near area that are is on or my'.split(' '));
-const ORDER = ['school','company','location','industry','role','status'];
-
-function parseQuery(q){
-  let s = ' '+q.toLowerCase().replace(/[\u2018\u2019]/g,"'")+' ';
-  const facets = {school:[],company:[],location:[],industry:[],role:[],status:[],year:[]};
-  const addY = y=>{ if(!facets.year.includes(y)) facets.year.push(y); };
-  s = s.replace(/(^|[^a-z])(can refer|who can refer|referrals?|refer(rers?)?)(?=$|[^a-z])/g,(m,a)=>{facets.refer=true;return a+' '});
-  s = s.replace(/class of\s*(20\d{2})/g,(m,y)=>{addY(+y);return ' '});
-  s = s.replace(/(^|[^a-z0-9])(20[12]\d)(?=$|[^0-9])/g,(m,a,y)=>{addY(+y);return a+' '});
-  s = s.replace(/'(\d{2})(?=$|[^0-9])/g,(m,y)=>{addY(2000+ +y);return ' '});
-  for(const t of ORDER){
-    for(const [alias,val] of ENT[t]){
-      const re = new RegExp('(^|[^a-z0-9])'+reEsc(alias)+'(?=$|[^a-z0-9])','g');
-      if(re.test(s)){ if(!facets[t].includes(val)) facets[t].push(val); s = s.replace(re,'$1 '); }
-    }
-  }
-  const rest = s.split(/[^a-z0-9]+/).filter(w=>w && !STOP.has(w));
-  return {facets,rest};
+/* ---------- search ----------
+   The parser and matcher live in the SEARCH-ENGINE block (pure functions). Here: today's members as alias tables,
+   then filters, ranking and the reason shown on each result. */
+const ALL_COMPANIES = [...new Set(P.flatMap(p=>[p.curCompany,...p.prev]).filter(Boolean))];   // live mode refills it after loading
+let DATA_VER=0, ENT_CACHE=null;
+function entities(){
+  const key=P.length+'|'+DATA_VER;
+  if(!ENT_CACHE||ENT_CACHE.key!==key) ENT_CACHE={key,E:buildEntities({schools:SCHOOLS,industries:INDUSTRIES,roles:ROLES,locations:LOCATIONS,status:STATUS,companyAliases:COMPANY_ALIASES,he:HE_ALIASES,people:P})};
+  return ENT_CACHE.E;
 }
-function matchFacets(p,f){
-  if(f.school.length && !p.schools.some(s=>f.school.includes(s.school))) return false;
-  if(f.year && f.year.length && !p.schools.some(s=>f.year.includes(s.year) && (!f.school.length || f.school.includes(s.school)))) return false;
-  if(f.company.length && !f.company.some(c=>p.curCompany===c||p.prev.includes(c))) return false;
-  if(f.industry.length && !f.industry.includes(p.industry)) return false;
-  if(f.role.length && !f.role.includes(p.roleCat) && !(f.role.includes('Investor') && p.industry==='Venture Capital')) return false;
-  if(f.location.length && !f.location.includes(p.location)) return false;
-  if(f.status.length && !f.status.includes(p.status)) return false;
-  if(f.refer && f.company.length && !f.company.includes(p.curCompany)) return false; // referrals only at the current company
-  return true;
-}
-function reasonFor(p,f,rest){
-  const parts=[];
-  f.school.forEach(s=>{const e=p.schools.find(x=>x.school===s); if(e) parts.push(schoolTag(e))});
-  if(!f.school.length && f.year.length){ const e=p.schools.find(x=>f.year.includes(x.year)); if(e) parts.push(schoolTag(e)); }
-  f.company.forEach(c=>{ if(p.curCompany===c) parts.push(`Currently at ${c}`); else if(p.prev.includes(c)) parts.push(`Worked at ${c}`)});
-  f.industry.forEach(i=>{ if(p.industry===i) parts.push(i)});
-  f.role.forEach(r=>{ if(p.roleCat===r) parts.push(r==='Founder'?'Founder':r==='Investor'?'Investor':r+' role'); else if(r==='Investor'&&p.industry==='Venture Capital') parts.push('Investor · Venture Capital'); });
-  f.location.forEach(l=>{ if(p.location===l) parts.push(l)});
-  f.status.forEach(s=>{ if(p.status===s) parts.push(s==='Student'?'Current student':'Alum')});
-  if(parts.length===1 && /^(Currently|Worked)/.test(parts[0])) return parts[0];
+function reasonFor(p,f,terms){
+  const parts=[], I=f.include;
+  I.school.forEach(sc=>{const e=p.schools.find(x=>x.school===sc); if(e) parts.push(schoolTag(e))});
+  if(!I.school.length && (I.year.length||f.yearRange)){ const r=f.yearRange, e=p.schools.find(x=>I.year.includes(x.year)||(r&&(r.from==null||x.year>=r.from)&&(r.to==null||x.year<=r.to))); if(e) parts.push(schoolTag(e)); }
+  [...I.company,...I.curCompany].forEach(c=>{ if(p.curCompany===c) parts.push(`Currently at ${c}`); else if(p.prev.includes(c)) parts.push(`Worked at ${c}`)});
+  I.prevCompany.forEach(c=>{ if(p.prev.includes(c)) parts.push(`Ex-${c}`)});
+  I.industry.forEach(i=>{ if(p.industry===i) parts.push(i)});
+  I.role.forEach(r=>{ if(p.roleCat===r) parts.push(r==='Founder'?'Founder':r==='Investor'?'Investor':r+' role'); else if(r==='Investor'&&p.industry==='Venture Capital') parts.push('Investor · Venture Capital'); });
+  I.location.forEach(l=>{ if(p.location===l) parts.push(l)});
+  I.status.forEach(st=>{ if(p.status===st) parts.push(st==='Student'?'Current student':'Alum')});
+  if(parts.length===1 && /^(Currently|Worked|Ex-)/.test(parts[0])) return parts[0];
   if(parts.length) return 'Matches: '+parts.join(' + ');
-  if(rest.length) return 'Name or title match';
+  if(terms.length) return 'Name or title match';
   return relevance(p).txt;
+}
+/* A relaxed search in words: "Founders from MIT Sloan in Fintech, not in New York". */
+function describeGroups(groups,n=2){
+  const by=t=>groups.filter(g=>g.items[0].type===t&&!g.items[0].neg), vals=g=>g.items.map(x=>x.val).join(' or ');
+  const who=[...by('role').map(g=>g.items.map(x=>x.val==='Product'?'Product people':x.val==='Strategy & Ops'?'Strategy & Ops people':x.val+(n===1?'':'s')).join(' or ')),
+    ...by('status').map(g=>g.items.map(x=>x.val==='Alum'?(n===1?'alum':'alumni'):(n===1?'student':'students')).join(' or '))].join(' ');
+  const bits=[...by('school').map(g=>'from '+vals(g)),...by('year').map(g=>groupLabel(g).toLowerCase()),...groups.filter(g=>g.items[0].type==='range').map(g=>groupLabel(g).toLowerCase()),
+    ...by('company').map(g=>{ const m=g.items[0].mode; return (m==='prev'?'ex-':m==='cur'?'now at ':'at ')+vals(g); }),
+    ...by('industry').map(g=>'in '+vals(g)),...by('location').map(g=>'in '+vals(g)),...(groups.some(g=>g.items[0].type==='refer')?['who can refer']:[]),
+    ...groups.filter(g=>g.items[0].neg).map(g=>'not '+(['industry','location'].includes(g.items[0].type)?'in ':g.items[0].type==='company'?'at ':'')+vals(g))];
+  const txt=(who?who+' ':'')+bits.join(', ').replace(/, not/g,', not');
+  return txt.trim();
+}
+/* A chip's words: "MIT Sloan or Wharton", "Not Consulting", "Ex-Google", "Class of 2020–2023". */
+function groupLabel(g){
+  const it=g.items[0];
+  if(it.type==='refer') return 'Can refer';
+  if(it.type==='range') return it.from!=null&&it.to!=null?`Class of ${it.from}–${it.to}`:it.from!=null?`Class of ${it.from} or later`:`Class of ${it.to} or earlier`;
+  if(it.type==='year') return 'Class of '+g.items.map(x=>x.val).join(' or ');
+  const name=x=>it.type==='status'?(x.val==='Alum'?'Alumni':'Students'):x.val;
+  const vals=g.items.map(name).join(' or ');
+  const co=it.type==='company'?(it.mode==='prev'?'Ex-':it.mode==='cur'?'Now at ':''):'';
+  return (it.neg?'Not ':'')+co+vals;
 }
 const FILTER_DEFS = [
   ['school','School',p=>p.schools.map(s=>s.school)],
@@ -1438,24 +1650,40 @@ const FILTER_DEFS = [
   ['program','Program',p=>p.schools.map(s=>s.program)],
   ['status','Student / Alum',p=>[p.status]],
 ];
-function runSearch(q){
-  const {facets,rest} = parseQuery(q);
-  const hasFacets = Object.values(facets).some(a=>a===true||a.length);
-  let base = P.filter(p=>p.id!==ME && matchFacets(p,facets));
-  if(rest.length){
-    const r = base.filter(p=>rest.every(t=>p.words.some(w=>w.startsWith(t))));
-    if(r.length || !hasFacets) base = r;
+/* Search: parse, match, then the filter pills. Words we can't match are shown, not silently dropped. */
+function runSearch(q,{pills=true}={}){
+  const E=entities(), pr=parseQuery(q,E,{nowYear:NOW_YEAR,fuzzy:S.exactQ!==q});
+  const others=P.filter(p=>p.id!==ME);
+  let base=others.filter(p=>matchFacets(p,pr));
+  // Leftover words: a name or job-title word that fits someone here narrows the list; anything else is "not matched".
+  const terms=[], unmatched=[];
+  pr.unknown.forEach(w=>{ (!isHe(w)&&base.some(p=>p.words.some(x=>x.startsWith(w)))?terms:unmatched).push(w); });
+  if(terms.length) base=base.filter(p=>terms.every(t=>p.words.some(w=>w.startsWith(t))));
+  if(q.trim()&&!pr.items.length&&!terms.length) base=[];   // nothing understood: say so instead of showing everyone
+  const groups=queryGroups(pr.items);
+  // No exact matches: try again without one part of the query at a time.
+  let relax=[];
+  if(!base.length&&groups.length>1){
+    const tryKeep=keep=>{ const f=facetsOf(keep.flatMap(x=>x.items));
+      const n=others.filter(p=>matchFacets(p,f)&&terms.every(t=>p.words.some(w=>w.startsWith(t)))).length;
+      return {n,q:queryOf(keep,E,terms),label:describeGroups(keep,n)}; };
+    relax=groups.map((_,i)=>tryKeep(groups.filter((_,j)=>j!==i))).filter(r=>r.n);
+    if(!relax.length) relax=groups.map(g=>tryKeep([g])).filter(r=>r.n);   // nothing with one part dropped: each part on its own
+    relax=relax.sort((a,b)=>b.n-a.n).slice(0,3);
   }
-  let list = base.filter(p=>FILTER_DEFS.every(([k,,get])=>!(S.filters[k]&&S.filters[k].length) || get(p).some(v=>S.filters[k].includes(String(v)))));
+  let list = pills ? base.filter(p=>FILTER_DEFS.every(([k,,get])=>!(S.filters[k]&&S.filters[k].length) || get(p).some(v=>S.filters[k].includes(String(v))))) : base;
+  const cos=[...pr.include.company,...pr.include.curCompany];
   list = list.map(p=>{
     let score = (sharedSchool(p)?1:0) + (sharedPrev(p)?1:0);
-    facets.company.forEach(c=>{ if(p.curCompany===c) score+=4; });
-    return {p,score,reason:reasonFor(p,facets,rest)};
+    cos.forEach(c=>{ if(p.curCompany===c) score+=4; });
+    return {p,score,reason:reasonFor(p,pr,terms)};
   });
   const yr=p=>Math.max(...p.schools.map(s=>s.year));
   list.sort((a,b)=> S.sort==='year' ? (yr(b.p)-yr(a.p) || b.score-a.score) : S.sort==='name' ? a.p.name.localeCompare(b.p.name) : b.score-a.score);
-  return {base,list,facets,rest};
+  return {base,list,parse:pr,facets:pr.include,groups,terms,unmatched,relax,corrections:pr.corrections};
 }
+/* Example searches: only ones that find someone today. */
+const liveExamples = () => EXAMPLES.filter(e=>runSearch(e,{pills:false}).base.length);
 
 /* ---------- router ----------
    Every view has its own address, kept in the browser's history, so links can be shared and Back and refresh work:
@@ -1739,7 +1967,7 @@ function viewHome(){
       ${searchBox('big','q-home')}
       <div class="shortcuts">${sc.map(([k,l,ic,s])=>`<button class="shortcut ${S.browse===k?'on':''}" data-act="browse" data-tab="${k}" aria-expanded="${S.browse===k}"><span class="ico ill">${ic}</span><span><b>${l}</b><small>Browse ${s}</small></span></button>`).join('')}</div>
       ${S.browse?browsePanel(S.browse):''}
-      <div class="try"><span>Try:</span>${EXAMPLES.map(e=>`<button data-act="search" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+      ${(ex=>ex.length?`<div class="try"><span>Try:</span>${ex.map(e=>`<button data-act="search" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>`:'')(liveExamples())}
     </section>
     <div class="invite-strip"><span class="ico ill">${ILL.colleague}</span><span class="t"><b>Bring your ${esc(uni(me().schools[0].school))} classmates</b><small>The network is only as strong as who’s in it. Invite Israelis from your program in one tap.</small></span><button class="btn primary" data-act="invite">${I.plus}Invite classmates</button></div>
     ${rail('interacted')}${[...new Set(me().schools.map(x=>x.school))].map(k=>rail(k===me().schools[0].school?'school':'school:'+me().schools.findIndex(x=>x.school===k))).join('')}${rail('pymk')}${rail('viewed')}${rail('industry')}
@@ -1793,17 +2021,27 @@ function openAllFilters(){
   </aside></div>`;
 }
 function viewResults(){
-  const {base,list,facets} = runSearch(S.query);
-  const n=activeCount();
-  const coBanner = facets.company.length===1 ? (()=>{ const c=facets.company[0], st=companyStats(c); return `<button class="how" style="margin:0 0 14px" data-act="company" data-co="${esc(c)}">${I.building.replace('<svg','<svg width="18" height="18"')}<span><b>Israelis at ${esc(c)}</b>: ${st.current.length} member${st.current.length===1?'':'s'}${st.refer?`, ${st.refer} can refer`:''}</span><span class="link" style="margin-left:auto">Company page</span><span class="chev" style="margin-left:0">${I.right}</span></button>`; })() : '';
+  const R = runSearch(S.query), {base,list,facets} = R;
+  const n=activeCount(), cos=[...facets.company,...facets.curCompany];
+  const coBanner = cos.length===1 ? (()=>{ const c=cos[0], st=companyStats(c); return `<button class="how" style="margin:0 0 14px" data-act="company" data-co="${esc(c)}">${I.building.replace('<svg','<svg width="18" height="18"')}<span><b>Israelis at ${esc(c)}</b>: ${st.current.length} member${st.current.length===1?'':'s'}${st.refer?`, ${st.refer} can refer`:''}</span><span class="link" style="margin-left:auto">Company page</span><span class="chev" style="margin-left:0">${I.right}</span></button>`; })() : '';
   let body;
   if(list.length) body = `<ul class="rl2">${list.map(r=>rrow(r.p,`<span class="signal">${I.spark}<span>${esc(r.reason)}</span></span>`)).join('')}</ul>`;
-  else body = `<div class="noresults" style="border:0;box-shadow:none"><h2>No results found</h2>
-    <p>${n?'Try removing a filter, or broaden the search.':'Try a broader search. The network grows every week as members vouch for new people.'}</p>
+  else if(R.relax.length) body = `<div class="noresults" style="border:0;box-shadow:none"><h2>No exact matches${R.groups.length?` for ${esc(R.groups.map(groupLabel).join(' + '))}`:''}</h2>
+    <p>Try:</p><div class="chips">${R.relax.map(r=>`<button class="chip" data-act="search" data-q="${esc(r.q)}">${r.n} ${esc(r.label)}</button>`).join('')}</div></div>`;
+  else { const ex=liveExamples(); body = `<div class="noresults" style="border:0;box-shadow:none"><h2>No exact matches</h2>
+    <p>${n?'Try removing a filter, or broaden the search.':R.unmatched.length&&!R.groups.length?`We didn’t recognise ${R.unmatched.map(w=>`“${esc(w)}”`).join(', ')}. Try a school, company, city, industry or role.`:'Try a broader search. The network grows every week as members join.'}</p>
     ${n?`<p><button class="btn ghost pill" data-act="clear-filters">Reset filters</button></p>`:''}
-    <div class="chips">${EXAMPLES.map(e=>`<button class="chip" data-act="search" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`;
+    ${ex.length?`<div class="chips">${ex.map(e=>`<button class="chip" data-act="search" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>`:''}</div>`; }
+  // What we understood: each part is a chip you can remove; words we couldn't match are greyed out.
+  const E=entities(), extra=w=>R.terms.filter(t=>t!==w);
+  const chips = S.query&&(R.groups.length||R.terms.length||R.unmatched.length) ? `<div class="understood" aria-label="Understood as"><span class="u-lab">Understood as</span>${
+    R.groups.map((g,i)=>`<button class="uchip" data-act="search" data-q="${esc(queryOf(R.groups.filter((_,j)=>j!==i),E,R.terms))}" aria-label="Remove ${esc(groupLabel(g))}">${esc(groupLabel(g))}<span aria-hidden="true">×</span></button>`).join('')}${
+    R.terms.map(t=>`<button class="uchip" data-act="search" data-q="${esc(queryOf(R.groups,E,extra(t)))}" aria-label="Remove ${esc(t)}">“${esc(t)}”<span aria-hidden="true">×</span></button>`).join('')}${
+    R.unmatched.map(w=>`<span class="uchip miss" title="not matched">${esc(w)}<span aria-hidden="true">?</span></span>`).join('')}</div>` : '';
+  const fix = R.corrections.length ? `<p class="didyou">Showing results for <b>${esc(R.corrections.map(c=>c.to).join(', '))}</b> · <button class="link" data-act="search-exact" data-q="${esc(S.query)}">Search instead for “${esc(R.corrections.map(c=>c.from).join(' '))}”</button></p>` : '';
   return `<main><div class="wrap page"><div class="res-wrap">
     ${searchBox('mid','q-results')}
+    ${fix}${chips}
     ${coBanner}
     <div class="pillbar">
       <span class="fpill type">People</span><span class="vsep"></span>
@@ -1812,7 +2050,7 @@ function viewResults(){
       ${n?`<button class="btn sm danger" data-act="clear-filters">Reset</button>`:''}
     </div>
     <div class="rbox">
-      <div class="rbox-h"><span>${S.query?`About ${list.length} result${list.length===1?'':'s'} for “${esc(S.query)}”`:`${list.length} member${list.length===1?'':'s'}`}</span>
+      <div class="rbox-h"><span>${!list.length&&S.query?`No exact matches for “${esc(S.query)}”`:S.query?`About ${list.length} result${list.length===1?'':'s'} for “${esc(S.query)}”`:`${list.length} member${list.length===1?'':'s'}`}</span>
         <span class="sp"><select class="sel" id="sort" data-sort aria-label="Sort"><option value="relevance" ${S.sort==='relevance'?'selected':''}>Most relevant</option><option value="year" ${S.sort==='year'?'selected':''}>Class year (newest)</option><option value="name" ${S.sort==='name'?'selected':''}>Name (A–Z)</option></select></span></div>
       ${body}
     </div>
@@ -2301,21 +2539,22 @@ function suggestions(v){
   const q=v.trim().toLowerCase(); const groups=[];
   if(!q){
     if(S.recent.length) groups.push(['Recent searches',S.recent.map(r=>({kind:'q',q:r,html:esc(r),ico:I.clock}))]);
-    groups.push(['Try a search',EXAMPLES.map(e=>({kind:'q',q:e,html:esc(e),ico:I.spark}))]);
+    { const ex=liveExamples(); if(ex.length) groups.push(['Try a search',ex.map(e=>({kind:'q',q:e,html:esc(e),ico:I.spark}))]); }
     return groups;
   }
   const last = q.split(/\s+/).pop();
   const people = P.filter(p=>p.id!==ME && (p.name.toLowerCase().includes(q) || p.name.toLowerCase().split(' ').some(w=>w.startsWith(last)&&last.length>1))).slice(0,4);
   const ents=[]; const seen=new Set();
+  const ENT=entities().byType;
   for(const t of ORDER){ for(const [alias,val] of ENT[t]){ const key=t+val; if(seen.has(key)) continue;
     if(val.toLowerCase().includes(q) || alias.startsWith(q) || (last.length>1 && (alias.startsWith(last)||val.toLowerCase().startsWith(last)))){ seen.add(key); ents.push({t,val}); } } }
-  const n = val => P.filter(p=>p.id!==ME && matchFacets(p,{...{school:[],company:[],location:[],industry:[],role:[],status:[],year:[]},[ents.find(e=>e.val===val).t]:[val]})).length;
+  const n = val => { const f=facetsOf([{type:ents.find(e=>e.val===val).t,val}]); return P.filter(p=>p.id!==ME && matchFacets(p,f)).length; };
   const items=[{kind:'q',q:v.trim(),html:`Search for “<b>${esc(v.trim())}</b>”`,ico:I.search,sub:runSearch(v.trim()).list.length+' matches'}];
-  EXAMPLES.filter(e=>e.toLowerCase().includes(q)&&e.toLowerCase()!==q).forEach(e=>items.push({kind:'q',q:e,html:hl(e,v.trim()),ico:I.spark}));
+  liveExamples().filter(e=>e.toLowerCase().includes(q)&&e.toLowerCase()!==q).forEach(e=>items.push({kind:'q',q:e,html:hl(e,v.trim()),ico:I.spark}));
   groups.push(['',items]);
   if(people.length) groups.push(['People',people.map(p=>({kind:'p',id:p.id,html:hl(p.name,last.length>1&&!p.name.toLowerCase().includes(q)?last:v.trim()),sub:`${p.schools.map(schoolTag).join(', ')} · ${p.role} · ${p.company}`,av:p}))]);
   const schoolsHit = ents.filter(e=>e.t==='school').map(e=>e.val);
-  const {facets:qf} = parseQuery(v);
+  const qf = parseQuery(v,entities(),{nowYear:NOW_YEAR}).include;
   const schoolsQ = [...new Set([...schoolsHit,...qf.school])];
   if(schoolsQ.length){
     const combos=[]; schoolsQ.forEach(k=>{ const sc=SCHOOLS[k]; const ys=[...new Set(P.filter(p=>p.id!==ME).flatMap(p=>p.schools.filter(s=>s.school===k).map(s=>s.year)))].sort((a,b)=>b-a);
@@ -2610,6 +2849,7 @@ function recompute(p){
   p.prev=[...new Set(p.career.filter(c=>!/Present/.test(c.years)&&!/^IDF/.test(c.company)&&c.company!==p.curCompany).map(c=>c.company))];
   if(!p.curCompany) p.canRefer=false;
   p.words=[p.name,p.role,p.company,...p.career.map(c=>c.role+' '+c.company)].join(' ').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  DATA_VER++;   // companies and schools may have changed: search rebuilds its alias tables
 }
 function saveMe(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(Object.fromEntries(ME_FIELDS.map(k=>[k,me()[k]])))); }catch(_){ } }
 function loadMe(){ try{ const d=JSON.parse(localStorage.getItem(STORE_KEY)||'null'); if(d&&d.schools&&d.schools.length){ Object.assign(me(),d); recompute(me()); return true; } }catch(_){ } return false; }
@@ -3578,7 +3818,7 @@ async function liveLoad(){
   }
   S.feed.posts=(posts||[]).map(x=>({id:x.id,author:UID.get(x.author_id),type:x.type,text:x.body,ts:Date.parse(x.created_at),photoPath:x.photo_path})).filter(x=>x.author!=null);
   S.feed.interested=new Set((interest||[]).map(x=>x.post_id));
-  S.loaded=true; render(); livePhotos();
+  S.loaded=true; DATA_VER++; render(); livePhotos();
 }
 /* Photos are private: fetch links that work for 12 hours, then show them. */
 async function livePhotos(){
@@ -3679,7 +3919,8 @@ document.addEventListener('click',e=>{
     case 'share': shareLink(t.dataset.path); break;
     case 'post-open': if(e.metaKey||e.ctrlKey||e.shiftKey) break; e.preventDefault(); go('post',{post:t.dataset.post}); break;
     case 'profile': go('profile',{id}); break;
-    case 'search': doSearch(t.dataset.q); break;
+    case 'search': S.exactQ=null; doSearch(t.dataset.q); break;
+    case 'search-exact': S.exactQ=t.dataset.q; doSearch(t.dataset.q); break;
     case 'search-submit': break;
     case 'browse': S.browse = S.browse===t.dataset.tab?null:t.dataset.tab; render(); break;
     case 'see-all': go('list',{key:t.dataset.key}); break;
